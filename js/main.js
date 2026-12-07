@@ -191,7 +191,7 @@
     menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
-    const mq = window.matchMedia("(min-width: 981px)");
+    const mq = window.matchMedia("(min-width: 1101px)");
     const onMq = () => { if (mq.matches) setMenu(false); };
     mq.addEventListener ? mq.addEventListener("change", onMq) : mq.addListener(onMq);
   }
