@@ -291,7 +291,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .foot-strip{list-style:none;margin:0 auto;padding:26px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;border-bottom:1px solid rgba(255,255,255,.14);font-size:14px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#fff}
 .foot-strip li{display:flex;align-items:center;gap:12px}
 .foot-strip svg{width:28px;height:28px;color:var(--yellow)}
-.foot-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:32px 48px;align-items:center;padding:44px 0 32px}
+.foot-main{display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:32px 48px;align-items:center;padding:44px 0 32px}
 .foot-id{display:flex;align-items:center;gap:18px;margin-bottom:16px}
 .foot-logo{width:88px;height:88px;border-radius:50%;background:#fff;padding:4px;flex:none}
 .foot-name{font:500 32px/1.1 var(--serif);color:#fff}
@@ -301,7 +301,6 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .foot-nav{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 28px}
 .foot-nav a{color:#fff;text-decoration:none;min-height:40px;display:flex;align-items:center;font-weight:500}
 .foot-nav a:hover{color:var(--yellow)}
-.seal{width:132px;height:132px}
 .foot-legal{border-top:1px solid rgba(255,255,255,.14);padding-top:20px;font-size:13.5px}
 
 /* ---------- entrance motion (restrained) ---------- */
@@ -343,9 +342,6 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
   .lab-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
   .lab-panel>.lab-head,.lab-panel>.readout,.lab-panel>.insight,.lab-panel>.formula,.lab-panel>.scroll{grid-column:1/-1}
   .lab-wide .lab-panel-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .foot-main{grid-template-columns:minmax(0,1fr) auto}
-  .foot-nav{grid-column:1}
-  .seal{grid-row:1/span 2;grid-column:2}
 }
 @media (max-width:820px){
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -387,7 +383,6 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
   .actions .btn{flex:1 1 auto}
   .foot-strip{flex-direction:column;letter-spacing:.08em}
   .foot-main{grid-template-columns:minmax(0,1fr)}
-  .seal{grid-row:auto;grid-column:auto;width:112px;height:112px}
   .batch-foot{padding:22px 20px}
   .batch-foot .btn{width:100%}
 }
