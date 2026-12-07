@@ -160,15 +160,18 @@
         <h2 id="sim-title">Physics in Action</h2>
       </div>
       <div class="sec-aside">
-        <p>Change the launch angle and watch the path and range update. Air resistance is ignored and g&nbsp;=&nbsp;9.8&nbsp;m/s².</p>
+        <p>Three hands-on simulations that run right here on the page. Change a value and watch the physics respond.</p>
+        <nav class="sim-jump" aria-label="Simulations"><a href="#proj-lab">Projectile motion</a><a href="#wave-lab">Wave on a string</a><a href="#circuit-lab">DC circuit</a></nav>
       </div>
     </div>
 
-    <div class="lab">
+    <!-- 1 · PROJECTILE MOTION -->
+    <article class="lab lab-wide" id="proj-lab" aria-labelledby="proj-title">
       <div class="lab-graph">
-        <div class="fig" id="proj-fig"><svg id="proj-svg" role="img" aria-labelledby="proj-desc"><title id="proj-desc">Projectile trajectory graph</title></svg></div>
+        <div class="lab-head lab-head-top"><h3 id="proj-title" class="lab-title">Projectile motion</h3><p class="lab-sub">Launch a ball and see how angle, speed and air resistance change its path. g&nbsp;=&nbsp;9.8&nbsp;m/s².</p></div>
+        <div class="fig fig-proj" id="proj-fig"><svg id="proj-svg" role="img" aria-labelledby="proj-desc"><title id="proj-desc">Projectile trajectory graph</title></svg></div>
       </div>
-      <div class="lab-panel">
+      <div class="lab-panel lab-panel-grid proj-panel">
         <div class="ctrl">
           <div class="ctrl-row"><label for="angle">Launch angle</label><output id="angle-out" for="angle">40°</output></div>
           <input type="range" id="angle" min="5" max="85" step="1" value="40" aria-describedby="angle-help">
@@ -181,32 +184,73 @@
         <div class="presets" role="group" aria-label="Angle presets">
           <button type="button" data-angle="30">30°</button><button type="button" data-angle="45">45°</button><button type="button" data-angle="60">60°</button>
         </div>
+        <div class="ctrl ctrl-toggle">
+          <label class="switch"><input type="checkbox" id="drag"><span class="switch-ui" aria-hidden="true"></span><span>Air resistance</span></label>
+        </div>
+        <div class="ctrl" id="mass-ctrl">
+          <div class="ctrl-row"><label for="mass">Ball mass</label><output id="mass-out" for="mass">1.0 kg</output></div>
+          <input type="range" id="mass" min="0.2" max="10" step="0.1" value="1" disabled aria-describedby="mass-help">
+          <p class="help" id="mass-help">Mass only matters when air resistance is on.</p>
+        </div>
         <dl class="readout" aria-live="polite">
-          <div class="ro-main"><dt>Range</dt><dd id="r-range">40.2 m</dd></div>
-          <div><dt>Max height</dt><dd id="r-height">8.4 m</dd></div>
-          <div><dt>Time of flight</dt><dd id="r-time">2.62 s</dd></div>
+          <div class="ro-main"><dt>Range</dt><dd id="r-range">—</dd></div>
+          <div><dt>Max height</dt><dd id="r-height">—</dd></div>
+          <div><dt>Time of flight</dt><dd id="r-time">—</dd></div>
         </dl>
         <p class="insight" id="r-insight"></p>
-        <p class="formula">R = v² sin 2θ / g</p>
+        <p class="formula" id="r-formula">R = v² sin 2θ / g</p>
       </div>
-    </div>
+    </article>
 
-    <h3 class="sub-title">Explore more with PhET</h3>
-    <div class="phet-grid">
-      <a class="phet" href="https://phet.colorado.edu/en/simulations/projectile-motion" target="_blank" rel="noopener">
-        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#F3F7FF"/><path d="M0 126h320" stroke="#10234B" stroke-width="1.5"/><path d="M40 118 Q160 -20 290 126" fill="none" stroke="#2154D8" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><g transform="translate(40 118) rotate(-42)"><rect x="-6" y="-7" width="34" height="14" rx="3" fill="#10234B"/></g><circle cx="34" cy="122" r="10" fill="#10234B"/><circle cx="165" cy="47" r="7" fill="#FFD45A" stroke="#10234B" stroke-width="1.5"/></svg>
-        <div class="phet-body"><h4>Projectile Motion</h4><p>Fire objects from a cannon. Change the angle, speed, mass and air resistance, then measure range, height and time.</p><span class="text-link">Open simulation <span aria-hidden="true">↗</span></span></div>
-      </a>
-      <a class="phet" href="https://phet.colorado.edu/en/simulations/wave-on-a-string" target="_blank" rel="noopener">
-        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#F3F7FF"/><rect x="18" y="40" width="22" height="70" rx="3" fill="#10234B"/><path d="M40 75 C70 25,100 25,130 75 S190 125,220 75 S270 45,290 75" fill="none" stroke="#2154D8" stroke-width="2.4"/><g fill="#FFD45A" stroke="#10234B" stroke-width="1"><circle cx="85" cy="38" r="4"/><circle cx="175" cy="112" r="4"/><circle cx="255" cy="55" r="4"/></g><path d="M290 40v70" stroke="#10234B" stroke-width="3"/></svg>
-        <div class="phet-body"><h4>Wave on a String</h4><p>Wiggle a string by hand or with an oscillator. Adjust amplitude, frequency, damping and tension, and watch waves reflect.</p><span class="text-link">Open simulation <span aria-hidden="true">↗</span></span></div>
-      </a>
-      <a class="phet" href="https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc" target="_blank" rel="noopener">
-        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#F3F7FF"/><path d="M70 40h180v80H70z" fill="none" stroke="#10234B" stroke-width="2"/><rect x="62" y="65" width="16" height="30" fill="#2154D8"/><path d="M58 80h-6" stroke="#10234B" stroke-width="2"/><rect x="134" y="30" width="52" height="20" fill="#F3F7FF"/><path d="M134 40h4l5-9 7 18 7-18 7 18 7-18 5 9h4" fill="none" stroke="#10234B" stroke-width="2" stroke-linejoin="round"/><rect x="234" y="62" width="32" height="36" fill="#F3F7FF"/><circle cx="250" cy="80" r="15" fill="#FFD45A" stroke="#10234B" stroke-width="2"/><path d="M243 73l14 14M257 73l-14 14" stroke="#10234B" stroke-width="1.6"/><path d="M140 120h40" stroke="#2154D8" stroke-width="2"/><path d="M150 112l12 8-12 8" fill="none" stroke="#2154D8" stroke-width="2"/></svg>
-        <div class="phet-body"><h4>Circuit Construction Kit: DC</h4><p>Build circuits with batteries, resistors, bulbs and switches, then measure current and voltage with meters.</p><span class="text-link">Open simulation <span aria-hidden="true">↗</span></span></div>
-      </a>
-    </div>
-    <p class="credit">Simulations by <a href="https://phet.colorado.edu" target="_blank" rel="noopener">PhET Interactive Simulations, University of Colorado Boulder</a>, licensed under CC-BY 4.0. Links open the official PhET site.</p>
+    <!-- 2 · WAVE ON A STRING -->
+    <article class="lab lab-wide" id="wave-lab" aria-labelledby="wave-title">
+      <div class="lab-graph">
+        <div class="lab-head lab-head-top"><h3 id="wave-title" class="lab-title">Wave on a string</h3><p class="lab-sub">Shake one end of a 2&nbsp;m string and watch waves travel, reflect and interfere.</p></div>
+        <div class="fig fig-wave" id="wave-fig"><canvas id="wave-canvas" tabindex="-1" role="img" aria-label="Animated string with a travelling wave"></canvas><p class="wave-hint" id="wave-hint" hidden>Drag up and down on the string, or focus it and use the arrow keys.</p></div>
+        <div class="sim-bar">
+          <button type="button" class="sbtn sbtn-dark" id="wave-play" aria-pressed="true"><span class="ic-pause" aria-hidden="true"></span><span class="lbl">Pause</span></button>
+          <button type="button" class="sbtn" id="wave-reset">Restart</button>
+          <button type="button" class="sbtn sbtn-yellow" id="wave-pulse" hidden>Send a pulse</button>
+          <dl class="mini-read" aria-live="polite"><div><dt>Wave speed</dt><dd id="w-speed">—</dd></div><div><dt>Wavelength</dt><dd id="w-lambda">—</dd></div><div><dt>Period</dt><dd id="w-period">—</dd></div></dl>
+        </div>
+      </div>
+      <div class="lab-panel lab-panel-grid">
+        <fieldset class="seg-wrap"><legend>Driven by</legend>
+          <div class="seg"><input type="radio" name="wmode" id="wm-osc" value="osc" checked><label for="wm-osc">Oscillator</label><input type="radio" name="wmode" id="wm-pulse" value="pulse"><label for="wm-pulse">Pulse</label><input type="radio" name="wmode" id="wm-hand" value="hand"><label for="wm-hand">By hand</label></div>
+        </fieldset>
+        <fieldset class="seg-wrap"><legend>Far end</legend>
+          <div class="seg"><input type="radio" name="wend" id="we-fixed" value="fixed" checked><label for="we-fixed">Fixed</label><input type="radio" name="wend" id="we-loose" value="loose"><label for="we-loose">Loose</label><input type="radio" name="wend" id="we-none" value="none"><label for="we-none">No end</label></div>
+        </fieldset>
+        <div class="ctrl"><div class="ctrl-row"><label for="w-amp">Amplitude</label><output id="w-amp-out" for="w-amp">8 cm</output></div><input type="range" id="w-amp" min="1" max="15" step="1" value="8"></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="w-freq">Frequency</label><output id="w-freq-out" for="w-freq">1.5 Hz</output></div><input type="range" id="w-freq" min="0.3" max="3" step="0.1" value="1.5"></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="w-damp">Damping</label><output id="w-damp-out" for="w-damp">Low</output></div><input type="range" id="w-damp" min="0" max="10" step="1" value="2"></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="w-ten">Tension</label><output id="w-ten-out" for="w-ten">High</output></div><input type="range" id="w-ten" min="1" max="10" step="1" value="8"></div>
+        <p class="insight wave-insight" id="w-insight"></p>
+      </div>
+    </article>
+
+    <!-- 3 · DC CIRCUIT -->
+    <article class="lab" id="circuit-lab" aria-labelledby="circ-title">
+      <div class="lab-graph">
+        <div class="fig fig-circ"><svg id="circ-svg" viewBox="0 0 600 360" role="img" aria-labelledby="circ-desc"><title id="circ-desc">Circuit diagram with a battery, a switch and two bulbs</title></svg></div>
+      </div>
+      <div class="lab-panel">
+        <div class="lab-head"><h3 id="circ-title" class="lab-title">DC circuit</h3><p class="lab-sub">Connect two bulbs to a battery and measure current, voltage and power. Moving dots show the current.</p></div>
+        <fieldset class="seg-wrap"><legend>Connection</legend>
+          <div class="seg"><input type="radio" name="cmode" id="cm-series" value="series" checked><label for="cm-series">Series</label><input type="radio" name="cmode" id="cm-parallel" value="parallel"><label for="cm-parallel">Parallel</label></div>
+        </fieldset>
+        <div class="ctrl ctrl-toggle"><label class="switch"><input type="checkbox" id="c-switch" checked><span class="switch-ui" aria-hidden="true"></span><span>Switch closed</span></label></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="c-volt">Battery voltage</label><output id="c-volt-out" for="c-volt">12 V</output></div><input type="range" id="c-volt" min="0" max="24" step="1" value="12"></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="c-r1">Bulb 1 resistance</label><output id="c-r1-out" for="c-r1">10 Ω</output></div><input type="range" id="c-r1" min="1" max="50" step="1" value="10"></div>
+        <div class="ctrl"><div class="ctrl-row"><label for="c-r2">Bulb 2 resistance</label><output id="c-r2-out" for="c-r2">20 Ω</output></div><input type="range" id="c-r2" min="1" max="50" step="1" value="20"></div>
+        <div class="scroll"><table class="meter" aria-live="polite">
+          <thead><tr><th scope="col"></th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead>
+          <tbody id="c-table"></tbody>
+        </table></div>
+        <p class="insight" id="c-insight"></p>
+        <p class="formula">V = I R &nbsp;·&nbsp; P = V I</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -266,5 +310,6 @@
 
 <script src="js/config.js"></script>
 <script src="js/main.js"></script>
+<script src="js/sims.js"></script>
 </body>
 </html>
