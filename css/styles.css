@@ -383,8 +383,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .foot-legal{font-size:13.5px}
 .foot-maker{display:inline-flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-size:14px;letter-spacing:.01em}
 .foot-maker strong{color:var(--yellow);font-weight:700}
-.foot-maker-logo{background:#fff;border-radius:8px;padding:4px 6px;display:flex;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s ease}
-.foot-maker-logo img{width:56px;height:auto;display:block}
+.foot-maker-logo{display:flex;transition:transform .2s ease}
+.foot-maker-logo img{width:56px;height:auto;display:block;filter:brightness(0) invert(1)}
 .foot-maker:hover .foot-maker-logo,.foot-maker:focus-visible .foot-maker-logo{transform:translateY(-2px)}
 .foot-maker:hover strong{text-decoration:underline}
 @media (max-width:640px){.foot-bottom{flex-direction:column;align-items:flex-start}}
