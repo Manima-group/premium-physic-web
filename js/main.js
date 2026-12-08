@@ -106,7 +106,7 @@
 
   /* ---------- faculty ---------- */
   const F = C.faculty || {};
-  if (Array.isArray(F.formerRoles) && F.formerRoles.length) $("#role-list").innerHTML = F.formerRoles.map((r) => `<li>${esc(r)}</li>`).join("");
+  if (Array.isArray(F.formerRoles) && F.formerRoles.length && $("#role-list")) $("#role-list").innerHTML = F.formerRoles.map((r) => `<li>${esc(r)}</li>`).join("");
   const creds = [];
   if (F.iitMadras && F.iitMadras.confirmed === true && String(F.iitMadras.text || "").trim()) creds.push(F.iitMadras.text);
   (F.credentials || []).forEach((c) => { if (String(c || "").trim()) creds.push(c); });
@@ -201,6 +201,31 @@
     const onMq = () => { if (mq.matches) setMenu(false); };
     mq.addEventListener ? mq.addEventListener("change", onMq) : mq.addListener(onMq);
   }
+
+  /* ---------- analytics hooks (ready for GA4 / Google Tag Manager) ----------
+     Every tracked action is pushed to window.dataLayer. To switch on Google
+     Tag Manager, set SITE_CONFIG.analytics.gtmId (e.g. "GTM-XXXXXXX"). */
+  window.dataLayer = window.dataLayer || [];
+  window.ppTrack = (event, params = {}) => { try { window.dataLayer.push({ event, ...params }); } catch (e) { /* ignore */ } };
+  const A = C.analytics || {};
+  if (/^GTM-[A-Z0-9]+$/.test(A.gtmId || "")) {
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    const s = document.createElement("script"); s.async = true; s.src = `https://www.googletagmanager.com/gtm.js?id=${A.gtmId}`; document.head.appendChild(s);
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return;
+    if (a.href.includes("wa.me/")) window.ppTrack("whatsapp_click", { location: a.closest("section,header,footer,article")?.id || a.closest("header,footer")?.tagName.toLowerCase() || "page" });
+    else if (a.dataset.track) window.ppTrack(a.dataset.track, { label: a.dataset.label || a.textContent.trim().slice(0, 60) });
+  });
+
+  /* ---------- copy-link buttons on simulation pages ---------- */
+  document.querySelectorAll(".copy-link").forEach((b) => b.addEventListener("click", async () => {
+    const link = b.dataset.url || location.href;
+    try { await navigator.clipboard.writeText(link); b.textContent = "Link copied"; }
+    catch (err) { b.textContent = link; }
+    window.ppTrack && window.ppTrack("copy_link", { url: link });
+    setTimeout(() => { b.textContent = "Copy link"; }, 2500);
+  }));
 
   /* ---------- year ---------- */
   const y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());

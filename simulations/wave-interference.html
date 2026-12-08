@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Interference Simulation · Interactive Physics | Premium Physics</title>
+<meta name="description" content="Two-source wave interference simulation: change wavelength, source separation and phase, and see the ripple tank pattern of constructive and destructive interference.">
+<link rel="canonical" href="https://manima-group.github.io/premium-physic-web/simulations/wave-interference.html">
+<meta name="theme-color" content="#10234B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Premium Physics">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Wave Interference Simulation · Interactive Physics | Premium Physics">
+<meta property="og:description" content="Two-source wave interference simulation: change wavelength, source separation and phase, and see the ripple tank pattern of constructive and destructive interference.">
+<meta property="og:url" content="https://manima-group.github.io/premium-physic-web/simulations/wave-interference.html">
+<meta property="og:image" content="https://manima-group.github.io/premium-physic-web/assets/images/premium-physics-logo-large.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wave Interference Simulation · Interactive Physics | Premium Physics">
+<meta name="twitter:description" content="Two-source wave interference simulation: change wavelength, source separation and phase, and see the ripple tank pattern of constructive and destructive interference.">
+<meta name="twitter:image" content="https://manima-group.github.io/premium-physic-web/assets/images/premium-physics-logo-large.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310234B'/%3E%3Cpath d='M5 25 Q16 -2 27 25' fill='none' stroke='%23FFD45A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11.6' r='3' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Wave Interference", "description": "Two-source wave interference simulation: change wavelength, source separation and phase, and see the ripple tank pattern of constructive and destructive interference.", "url": "https://manima-group.github.io/premium-physic-web/simulations/wave-interference.html", "learningResourceType": "Interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": "en", "educationalLevel": "High school", "teaches": ["Δx = nλ", "Δx = (n + ½)λ", "β = λD / d"], "about": {"@type": "Thing", "name": "Waves"}, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "provider": {"@type": "EducationalOrganization", "name": "Premium Physics", "url": "https://manima-group.github.io/premium-physic-web/", "address": {"@type": "PostalAddress", "addressLocality": "Secunderabad", "addressRegion": "Telangana", "postalCode": "500017", "addressCountry": "IN"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://manima-group.github.io/premium-physic-web/"}, {"@type": "ListItem", "position": 2, "name": "Simulations", "item": "https://manima-group.github.io/premium-physic-web/simulations/"}, {"@type": "ListItem", "position": 3, "name": "Wave Interference", "item": "https://manima-group.github.io/premium-physic-web/simulations/wave-interference.html"}]}</script>
+</head>
+<body class="subpage">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="brand" href="../index.html" aria-label="Premium Physics, back to top">
+      <img class="brand-logo" src="../assets/images/premium-physics-logo.jpg" alt="" width="78" height="78">
+      <span class="brand-text"><span class="brand-name">Premium Physics</span><span class="brand-sub">with Jithender Reddy</span></span>
+    </a>
+    <nav class="links" id="site-menu" aria-label="Main">
+      <a href="../index.html#courses">Courses</a>
+      <a href="../index.html#batches">Batch Options</a>
+      <a href="index.html">Simulations</a>
+      <a href="../index.html#faculty">Faculty</a>
+      <a href="../index.html#contact">Contact</a>
+      <a class="btn btn-yellow menu-cta" data-wa href="https://wa.me/919952058912" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+    </nav>
+    <a class="btn btn-yellow btn-sm nav-cta" data-wa href="https://wa.me/919952058912" target="_blank" rel="noopener">
+      <svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 7.6c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .5.7 1.3 1.7 2.2 3 2.9.2.1.4.1.5-.1l.7-.8c.2-.2.4-.2.6-.1l1.9.9c.2.1.3.3.3.5 0 .6-.2 1.3-.7 1.7-.6.5-1.5.7-2.4.4-1.9-.6-3.6-1.8-4.9-3.4-.9-1.1-1.6-2.3-1.7-3.3 0-.8.2-1.4.6-1.8Z" fill="currentColor"/></svg>
+      <span>Enquire on WhatsApp</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="band page-hero" aria-labelledby="sim-h1">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><a href="index.html">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Wave Interference</span></nav>
+    <div class="page-hero-grid">
+      <div>
+        <p class="eyebrow">Waves</p>
+        <h1 id="sim-h1">Wave Interference</h1>
+        <p class="lede">Run two wave sources side by side and watch the interference pattern form.</p>
+        <ul class="tags tags-lg" aria-label="Courses"><li>JEE</li><li>NEET</li><li>AP Physics</li></ul>
+      </div>
+      <div class="share">
+        <a class="btn btn-ghost btn-sm" href="https://wa.me/?text=Wave%20Interference%20simulation%2C%20free%20on%20Premium%20Physics%3A%20https%3A//manima-group.github.io/premium-physic-web/simulations/wave-interference.html" target="_blank" rel="noopener" data-track="share_whatsapp" data-label="wave-interference">Share on WhatsApp</a>
+        <button type="button" class="btn btn-ghost btn-sm copy-link" data-url="https://manima-group.github.io/premium-physic-web/simulations/wave-interference.html">Copy link</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sim-band" aria-label="Wave Interference simulation">
+  <div class="wrap">
+    <article class="lab" data-sim="wave-interference" data-label="Wave Interference simulation" aria-label="Wave Interference simulation"></article>
+  </div>
+</section>
+
+<section class="band band-tint" aria-labelledby="learn-h">
+  <div class="wrap learn">
+    <div>
+      <p class="eyebrow">The physics</p>
+      <h2 id="learn-h">What's happening</h2>
+      <div class="prose"><p>Where a crest from one source meets a crest from the other, the waves add up (constructive interference). Where a crest meets a trough, they cancel (destructive interference).</p><p>Which one happens depends on the path difference. It is constructive when the path difference is a whole number of wavelengths, and destructive when it is a whole number plus a half. This is the same idea behind Young&#x27;s double-slit experiment.</p></div>
+      <ul class="formulas"><li><span class="f">Δx = nλ</span><span class="fm">constructive (bright)</span></li><li><span class="f">Δx = (n + ½)λ</span><span class="fm">destructive (dark)</span></li><li><span class="f">β = λD / d</span><span class="fm">fringe width in Young&#x27;s experiment</span></li></ul>
+    </div>
+    <div class="try">
+      <h3>Try this</h3>
+      <ol><li>Increase the source separation. Do the bright lines get closer or further apart?</li><li>Set the phase difference to 180°. What happens on the centre line?</li><li>Switch off one source and compare.</li></ol>
+      <div class="try-cta">
+        <p>Want help with problems on this topic? Ask about classes with Jithender Reddy.</p>
+        <a class="btn btn-yellow" data-wa href="https://wa.me/919952058912" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="rel-h">
+  <div class="wrap">
+    <div class="sec-head sec-head-tight">
+      <div><p class="eyebrow">Keep exploring</p><h2 id="rel-h">Related simulations</h2></div>
+      <div class="sec-aside"><a class="text-link" href="index.html">See all 15 simulations <span aria-hidden="true">→</span></a></div>
+    </div>
+    <ul class="sim-grid"><li class="sim-card" data-topic="waves" data-courses="jee neet ap" data-text="wave on a string shake a string, change tension and damping, and watch waves reflect and interfere. waves">
+  <a href="wave-on-a-string.html" data-track="sim_card_click" data-label="wave-on-a-string">
+    <div class="sim-thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="tg-wave-on-a-string" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#DCE4F5"/></pattern></defs><rect width="320" height="180" fill="#F3F7FF"/><rect width="320" height="180" fill="url(#tg-wave-on-a-string)"/><rect x="14" y="50" width="26" height="80" rx="4" fill="#10234B"/><path d="M40 90 C70 30,100 30,130 90 S190 150,220 90 S280 40,300 90" fill="none" stroke="#2154D8" stroke-width="3"/><g fill="#FFD45A" stroke="#10234B" stroke-width="1.5"><circle cx="85" cy="45" r="5"/><circle cx="175" cy="135" r="5"/><circle cx="262" cy="58" r="5"/></g><rect x="298" y="66" width="12" height="48" fill="#10234B"/></svg></div>
+    <div class="sim-card-body">
+      <span class="c-label">Waves</span>
+      <h3>Wave on a String</h3>
+      <p>Shake a string, change tension and damping, and watch waves reflect and interfere.</p>
+      <ul class="tags" aria-label="Courses"><li>JEE</li><li>NEET</li><li>AP Physics</li></ul>
+      <span class="text-link">Open simulation <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</li><li class="sim-card" data-topic="mechanics" data-courses="jee neet ap" data-text="projectile motion launch a ball, change angle, speed and air resistance, and measure range, height and flight time. mechanics">
+  <a href="projectile-motion.html" data-track="sim_card_click" data-label="projectile-motion">
+    <div class="sim-thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="tg-projectile-motion" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#DCE4F5"/></pattern></defs><rect width="320" height="180" fill="#F3F7FF"/><rect width="320" height="180" fill="url(#tg-projectile-motion)"/><path d="M0 150h320" stroke="#10234B" stroke-width="2"/><path d="M40 146 Q160 -10 290 150" fill="none" stroke="#2154D8" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/><g transform="translate(40 146) rotate(-40)"><rect x="-4" y="-7" width="36" height="14" rx="3" fill="#10234B"/></g><circle cx="38" cy="148" r="11" fill="#10234B"/><circle cx="168" cy="70" r="9" fill="#FFD45A" stroke="#10234B" stroke-width="2"/></svg></div>
+    <div class="sim-card-body">
+      <span class="c-label">Mechanics</span>
+      <h3>Projectile Motion</h3>
+      <p>Launch a ball, change angle, speed and air resistance, and measure range, height and flight time.</p>
+      <ul class="tags" aria-label="Courses"><li>JEE</li><li>NEET</li><li>AP Physics</li></ul>
+      <span class="text-link">Open simulation <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</li><li class="sim-card" data-topic="mechanics" data-courses="jee neet ap" data-text="pendulum lab swing a pendulum on earth, the moon or jupiter and measure its period. mechanics">
+  <a href="pendulum.html" data-track="sim_card_click" data-label="pendulum">
+    <div class="sim-thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="tg-pendulum" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#DCE4F5"/></pattern></defs><rect width="320" height="180" fill="#F3F7FF"/><rect width="320" height="180" fill="url(#tg-pendulum)"/><path d="M110 22h100" stroke="#10234B" stroke-width="6"/><path d="M160 24 L222 132" stroke="#10234B" stroke-width="2.5"/><path d="M98 132 A124 124 0 0 0 222 132" fill="none" stroke="#2154D8" stroke-width="2" stroke-dasharray="3 6"/><path d="M160 24V150" stroke="#10234B" stroke-dasharray="3 5" opacity=".4"/><circle cx="222" cy="132" r="17" fill="#FFD45A" stroke="#10234B" stroke-width="2.5"/><path d="M160 64 A40 40 0 0 0 180 59" fill="none" stroke="#2154D8" stroke-width="2"/></svg></div>
+    <div class="sim-card-body">
+      <span class="c-label">Mechanics</span>
+      <h3>Pendulum Lab</h3>
+      <p>Swing a pendulum on Earth, the Moon or Jupiter and measure its period.</p>
+      <ul class="tags" aria-label="Courses"><li>JEE</li><li>NEET</li><li>AP Physics</li></ul>
+      <span class="text-link">Open simulation <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</li></ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <ul class="foot-strip">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 28c1.5-6 5.5-9 10-9s8.5 3 10 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Premium one-on-one</li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="22" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 27c1-5 4-7 7-7s6 2 7 7M15 27c1-5 4-7 7-7s6 2 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Micro-groups</li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h14l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 15h11M11 20h11M11 25h7" stroke="currentColor" stroke-width="1.5"/></svg>Revision courses</li>
+    </ul>
+    <div class="foot-main">
+      <div class="foot-brand">
+        <div class="foot-id"><img class="foot-logo" src="../assets/images/premium-physics-logo.jpg" alt="Premium Physics logo" width="88" height="88" loading="lazy"><div><p class="foot-name">Premium Physics</p><p class="foot-sub">with Jithender Reddy</p></div></div>
+        <p>Physics coaching for JEE, NEET and AP Physics with Jithender Reddy.</p>
+        <p class="foot-addr">Secunderabad, Telangana 500017, India</p>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="../index.html#courses">Courses</a><a href="../index.html#batches">Batch Options</a><a href="index.html">Simulations</a><a href="../index.html#faculty">Faculty</a><a href="../index.html#contact">Contact</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span id="year">2026</span> Premium Physics. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/sim-engine.js" defer></script>
+<script src="../js/sims/wave-interference.js" defer></script>
+</body>
+</html>

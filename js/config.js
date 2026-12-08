@@ -9,6 +9,17 @@
 
 window.SITE_CONFIG = {
 
+  /* ---------------------------------------------------------------
+     ANALYTICS (optional)
+     gtmId : your Google Tag Manager container id, e.g. "GTM-ABC1234".
+             Leave "" to load no tracking scripts. Events such as
+             whatsapp_click, sim_open and sim_interact are always pushed to
+             window.dataLayer so they are ready once GTM / GA4 is added.
+     --------------------------------------------------------------- */
+  analytics: {
+    gtmId: ""
+  },
+
   business: {
     name: "Premium Physics",
     locality: "Secunderabad",
