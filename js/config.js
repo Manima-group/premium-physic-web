@@ -57,12 +57,19 @@ window.SITE_CONFIG = {
       alt: "Jithender Reddy, physics faculty at Premium Physics, Secunderabad"
     },
     formerRoles: ["FIITJEE", "Aakash", "Resonance", "Narayana", "TIME"],
-    /* IIT Madras affiliation: type the approved wording in text and set
-       confirmed to true. It stays hidden until both are filled in. */
+    /* IIT Madras affiliation: shown only when text is filled in and
+       confirmed is true. */
     iitMadras: {
-      text: "",
-      confirmed: false
-    }
+      text: "BTech, IIT Madras",
+      confirmed: true
+    },
+    /* Other qualifications and memberships, shown as a list in the
+       Faculty section after the IIT Madras line. */
+    credentials: [
+      "BEd",
+      "CTET qualified",
+      "Member, Indian Association of Physics Teachers (IAPT)"
+    ]
   },
 
   /* ---------------------------------------------------------------

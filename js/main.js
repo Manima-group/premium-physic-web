@@ -107,8 +107,14 @@
   /* ---------- faculty ---------- */
   const F = C.faculty || {};
   if (Array.isArray(F.formerRoles) && F.formerRoles.length) $("#role-list").innerHTML = F.formerRoles.map((r) => `<li>${esc(r)}</li>`).join("");
-  const iitm = $("#fac-iitm");
-  if (iitm && F.iitMadras && F.iitMadras.confirmed === true && String(F.iitMadras.text || "").trim()) { iitm.textContent = F.iitMadras.text; iitm.hidden = false; }
+  const creds = [];
+  if (F.iitMadras && F.iitMadras.confirmed === true && String(F.iitMadras.text || "").trim()) creds.push(F.iitMadras.text);
+  (F.credentials || []).forEach((c) => { if (String(c || "").trim()) creds.push(c); });
+  const credList = $("#creds");
+  if (credList) {
+    credList.innerHTML = creds.map((c) => `<li>${esc(c)}</li>`).join("");
+    $("#creds-wrap").hidden = !creds.length;
+  }
 
   /* ---------- portrait: photo if configured, illustration otherwise ---------- */
   const ILLUSTRATION = `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a swinging pendulum, a projectile path and a wave, shown until the faculty photo is added">
