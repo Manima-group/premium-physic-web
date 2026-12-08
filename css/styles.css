@@ -379,7 +379,15 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .foot-nav{display:grid;grid-template-columns:repeat(2,max-content);gap:2px 28px}
 .foot-nav a{color:#fff;text-decoration:none;min-height:40px;display:flex;align-items:center;font-weight:500}
 .foot-nav a:hover{color:var(--yellow)}
-.foot-legal{border-top:1px solid rgba(255,255,255,.14);padding-top:20px;font-size:13.5px}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.14);padding-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
+.foot-legal{font-size:13.5px}
+.foot-maker{display:inline-flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-size:14px;letter-spacing:.01em}
+.foot-maker strong{color:var(--yellow);font-weight:700}
+.foot-maker-logo{background:#fff;border-radius:12px;padding:6px 10px;display:flex;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s ease}
+.foot-maker-logo img{width:112px;height:auto;display:block}
+.foot-maker:hover .foot-maker-logo,.foot-maker:focus-visible .foot-maker-logo{transform:translateY(-2px)}
+.foot-maker:hover strong{text-decoration:underline}
+@media (max-width:640px){.foot-bottom{flex-direction:column;align-items:flex-start}}
 
 /* ---------- entrance motion (restrained) ---------- */
 @media (prefers-reduced-motion:no-preference){
