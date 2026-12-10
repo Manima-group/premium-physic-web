@@ -53,7 +53,10 @@ window.SITE_CONFIG = {
      FACULTY
      photo.src        : path to the photo, e.g. "assets/images/jithender-reddy.jpg"
                         Leave it as "" to show the physics illustration.
-                        Best size: portrait 4:5, at least 1000 x 1250 px.
+                        Best size: portrait 4:5, about 800 x 1000 px.
+     photo.webp       : optional smaller WebP copy of the same photo. Browsers
+                        that support WebP load it; others use photo.src.
+                        Leave it as "" if you only have a JPG.
      photo.focalPoint : which part of the photo stays in view when it is
                         cropped, as "x% y%". "50% 30%" keeps the face
                         (upper middle) in frame.
@@ -63,7 +66,8 @@ window.SITE_CONFIG = {
     name: "Jithender Reddy",
     experience: "16+ years",
     photo: {
-      src: "",
+      src: "assets/images/jithender-reddy.jpg",
+      webp: "assets/images/jithender-reddy.webp",
       focalPoint: "50% 30%",
       alt: "Jithender Reddy, physics faculty at Premium Physics, Secunderabad"
     },

@@ -7,14 +7,16 @@ index.html        page structure and fixed copy
 css/styles.css    design (colours, fonts, layout)
 js/config.js      EVERYTHING YOU NORMALLY EDIT
 js/main.js        behaviour (no edits needed)
-assets/images/    put the faculty photo here
+assets/images/    faculty photo (jithender-reddy.jpg / .webp) and logos
 ```
 
-## Add Jithender Reddy's photo
-1. Save the photo as `assets/images/jithender-reddy.jpg` (portrait 4:5, at least 1000 × 1250 px).
-2. In `js/config.js`, under `faculty.photo`, set `src: "assets/images/jithender-reddy.jpg"`.
+## Jithender Reddy's photo
+The photo is in place: `assets/images/jithender-reddy.jpg` (800 × 1000, 4:5) with a lighter WebP copy, `jithender-reddy.webp`.
+To replace it:
+1. Save the new photo over those two files (portrait 4:5, about 800 × 1000 px), or under new names.
+2. In `js/config.js`, under `faculty.photo`, point `src` at the JPG and `webp` at the WebP (leave `webp: ""` if you only have a JPG).
 3. Adjust `focalPoint` (e.g. `"50% 30%"`) to keep the face in frame, and check the `alt` text.
-Leave `src` empty to keep the physics illustration.
+Set `src` to `""` to go back to the physics illustration.
 
 ## Update contact details
 In `js/config.js`, under `whatsapp`:

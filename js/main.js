@@ -151,9 +151,20 @@
       img.alt = P.alt || F.name || "Faculty photo";
       img.decoding = "async";
       img.style.objectPosition = P.focalPoint || "50% 30%";
+      img.width = 800; img.height = 1000;
       img.onerror = () => { media.innerHTML = ILLUSTRATION; };
-      img.src = src;
-      media.appendChild(img);
+      const webp = String(P.webp || "").trim();
+      if (webp) {
+        const pic = document.createElement("picture");
+        const source = document.createElement("source");
+        source.type = "image/webp"; source.srcset = webp;
+        pic.append(source, img);
+        img.src = src;
+        media.appendChild(pic);
+      } else {
+        img.src = src;
+        media.appendChild(img);
+      }
     } else media.innerHTML = ILLUSTRATION;
   }
 
