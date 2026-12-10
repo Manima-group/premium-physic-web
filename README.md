@@ -43,14 +43,15 @@ Location is under `business`.
   `python3 tools/build.py`. That regenerates every simulation page, the library, the featured cards
   on the home page, `sitemap.xml` and `robots.txt`. No database is needed.
 - **Domain:** the site lives at https://premiumphysics.in. `SITE["url"]` in `tools/sim_data.py`
-  holds it; if the domain ever changes, edit it there and in the `CNAME` file, then rerun the build.
+  holds it; if the domain ever changes, edit it there, then rerun the build.
 
 ## Hosting
 
-GitHub Pages serves the `main` branch of this repository. Every push to `main` goes live within
-a few minutes. The `CNAME` file tells GitHub Pages to answer on premiumphysics.in, so keep it.
-DNS at the registrar: four A records for `@` (185.199.108.153, 185.199.109.153,
-185.199.110.153, 185.199.111.153) and a CNAME record `www` pointing to `manima-group.github.io`.
+Cloudflare Pages builds nothing: it serves this repository's `main` branch as-is
+(framework preset "None", build command empty, output directory `/`). Every push to `main`
+goes live within a minute or two. The domain premiumphysics.in uses Cloudflare's nameservers,
+and both `premiumphysics.in` and `www.premiumphysics.in` are added as custom domains on the
+Pages project.
 
 ## Analytics and marketing
 
