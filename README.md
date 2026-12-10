@@ -42,8 +42,16 @@ Location is under `business`.
   add its text to `tools/sim_data.py` (and a thumbnail to `tools/thumbs.py`), then run
   `python3 tools/build.py`. That regenerates every simulation page, the library, the featured cards
   on the home page, `sitemap.xml` and `robots.txt`. No database is needed.
-- **Domain:** when the site gets its real domain, change `SITE["url"]` in `tools/sim_data.py`
-  and run the build again so canonical links, Open Graph tags and the sitemap use it.
+- **Domain:** the site lives at https://premiumphysics.in. `SITE["url"]` in `tools/sim_data.py`
+  holds it; if the domain ever changes, edit it there, then rerun the build.
+
+## Hosting
+
+Cloudflare Pages builds nothing: it serves this repository's `main` branch as-is
+(framework preset "None", build command empty, output directory `/`). Every push to `main`
+goes live within a minute or two. The domain premiumphysics.in uses Cloudflare's nameservers,
+and both `premiumphysics.in` and `www.premiumphysics.in` are added as custom domains on the
+Pages project.
 
 ## Analytics and marketing
 
