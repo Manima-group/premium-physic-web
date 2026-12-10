@@ -39,8 +39,15 @@ Location is under `business`.
   add its text to `tools/sim_data.py` (and a thumbnail to `tools/thumbs.py`), then run
   `python3 tools/build.py`. That regenerates every simulation page, the library, the featured cards
   on the home page, `sitemap.xml` and `robots.txt`. No database is needed.
-- **Domain:** when the site gets its real domain, change `SITE["url"]` in `tools/sim_data.py`
-  and run the build again so canonical links, Open Graph tags and the sitemap use it.
+- **Domain:** the site lives at https://premiumphysics.in. `SITE["url"]` in `tools/sim_data.py`
+  holds it; if the domain ever changes, edit it there and in the `CNAME` file, then rerun the build.
+
+## Hosting
+
+GitHub Pages serves the `main` branch of this repository. Every push to `main` goes live within
+a few minutes. The `CNAME` file tells GitHub Pages to answer on premiumphysics.in, so keep it.
+DNS at the registrar: four A records for `@` (185.199.108.153, 185.199.109.153,
+185.199.110.153, 185.199.111.153) and a CNAME record `www` pointing to `manima-group.github.io`.
 
 ## Analytics and marketing
 

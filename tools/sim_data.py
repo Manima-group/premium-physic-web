@@ -10,8 +10,8 @@ featured cards on the home page.
 
 SITE = {
     "name": "Premium Physics",
-    # Change this to the real domain once it is live (no trailing slash).
-    "url": "https://manima-group.github.io/premium-physic-web",
+    # Live domain (no trailing slash). Change here and rerun build.py if it ever moves.
+    "url": "https://premiumphysics.in",
     "locale": "en_IN",
     "og_image": "assets/images/premium-physics-logo-large.jpg",
 }
