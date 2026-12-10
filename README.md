@@ -49,11 +49,12 @@ Location is under `business`.
 
 ## Hosting
 
-Cloudflare Pages builds nothing: it serves this repository's `main` branch as-is
-(framework preset "None", build command empty, output directory `/`). Every push to `main`
-goes live within a minute or two. The domain premiumphysics.in uses Cloudflare's nameservers,
-and both `premiumphysics.in` and `www.premiumphysics.in` are added as custom domains on the
-Pages project.
+Cloudflare Workers (static assets) serves this repository's `main` branch as-is; there is no
+build step. `wrangler.jsonc` tells Cloudflare to publish this folder, and `.assetsignore` keeps
+`tools/`, the Markdown notes and config files off the public site. Every push to `main` deploys
+within a minute or two. The Worker is named `premium-physic-web` (it must match `name` in
+`wrangler.jsonc`), and `premiumphysics.in` and `www.premiumphysics.in` are attached as
+custom domains under the Worker's Settings, Domains & Routes.
 
 ## Analytics and marketing
 
