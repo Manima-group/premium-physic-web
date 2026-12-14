@@ -10,3 +10,5 @@ __pycache__
 *.md
 assets/images/.gitkeep
 .wrangler
+tests
+.pytest_cache

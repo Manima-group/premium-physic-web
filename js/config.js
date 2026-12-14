@@ -57,6 +57,8 @@ window.SITE_CONFIG = {
      photo.webp       : optional smaller WebP copy of the same photo. Browsers
                         that support WebP load it; others use photo.src.
                         Leave it as "" if you only have a JPG.
+     photo.webpSmall  : optional 480 x 600 WebP copy for phones (faster on
+                        mobile data). Leave it as "" if you don't have one.
      photo.focalPoint : which part of the photo stays in view when it is
                         cropped, as "x% y%". "50% 30%" keeps the face
                         (upper middle) in frame.
@@ -68,6 +70,7 @@ window.SITE_CONFIG = {
     photo: {
       src: "assets/images/jithender-reddy.jpg",
       webp: "assets/images/jithender-reddy.webp",
+      webpSmall: "assets/images/jithender-reddy-480.webp",
       focalPoint: "50% 30%",
       alt: "Jithender Reddy, physics faculty at Premium Physics, Secunderabad"
     },
