@@ -94,7 +94,8 @@ jobs:
             fi
             sleep 15
           done
-          echo "::warning::Cloudflare had not deployed this version after 10 minutes; checking what is live anyway."
+          echo "::error::Cloudflare is still serving an older version of the site 10 minutes after this push (live=$got, expected=$want). The Cloudflare deploy did not run or failed: check Workers & Pages > premium-physic-web > Deployments / Builds in the Cloudflare dashboard."
+          exit 1
 
       - name: Check caching and compression headers
         run: |
@@ -124,9 +125,10 @@ jobs:
               node -e '
                 const r = require("./lh.json"), c = r.categories, a = r.audits;
                 const s = ["performance","accessibility","best-practices","seo"].map(k => Math.round(c[k].score*100));
-                console.log(`| /${process.argv[1]} | ${process.argv[2]} | ${s.join(" / ")} | ${a["largest-contentful-paint"].displayValue} | ${a["cumulative-layout-shift"].displayValue} |`);
+                const row = `| /${process.argv[1]} | ${process.argv[2]} | ${s.join(" / ")} | ${a["largest-contentful-paint"].displayValue} | ${a["cumulative-layout-shift"].displayValue} |`;
+                console.log(row); console.error(row);
                 if (s[0] < 90 || s[1] < 95) process.exit(2);
-              ' "$page" "$ff" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1
+              '' "$page" "$ff" >> "$GITHUB_STEP_SUMMARY" || fail=1
               node -e 'const r=require("./lh.json");if(r.runtimeError)console.log("Lighthouse runtime error:",r.runtimeError.code,r.runtimeError.message);for(const [k,a] of Object.entries(r.audits))if(a.score!==null&&a.score<0.9&&!["informative","notApplicable","manual"].includes(a.scoreDisplayMode))console.log("  low:",k,a.score,a.displayValue||"")' 
             done
           done
