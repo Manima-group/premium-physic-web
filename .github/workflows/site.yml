@@ -84,9 +84,15 @@ jobs:
         run: |
           want=$(grep -o 'css/styles.css?v=[0-9a-f]*' index.html | head -1)
           for i in $(seq 1 40); do
-            got=$(curl -fsS "$LIVE_URL/?nocache=$RANDOM" | grep -o 'css/styles.css?v=[0-9a-f]*' | head -1 || true)
+            code=$(curl -sS -A "Mozilla/5.0 (site-checks)" -o page.html -w '%{http_code}' "$LIVE_URL/?nocache=$RANDOM" || echo 000)
+            got=$(grep -o 'css/styles.css?v=[0-9a-f]*' page.html | head -1 || true)
             [ "$got" = "$want" ] && { echo "Live site is on $want"; exit 0; }
-            echo "Waiting for deploy ($i/40): live=$got expected=$want"; sleep 15
+            echo "Waiting for deploy ($i/40): HTTP $code, live=$got expected=$want"
+            if [ "$code" != 200 ] && [ $i -ge 3 ]; then
+              echo "::error::The live site answered HTTP $code instead of the page. First bytes:"; head -c 600 page.html; echo
+              exit 1
+            fi
+            sleep 15
           done
           echo "::warning::Cloudflare had not deployed this version after 10 minutes; checking what is live anyway."
 
@@ -120,7 +126,8 @@ jobs:
                 const s = ["performance","accessibility","best-practices","seo"].map(k => Math.round(c[k].score*100));
                 console.log(`| /${process.argv[1]} | ${process.argv[2]} | ${s.join(" / ")} | ${a["largest-contentful-paint"].displayValue} | ${a["cumulative-layout-shift"].displayValue} |`);
                 if (s[0] < 90 || s[1] < 95) process.exit(2);
-              ' "$page" "$ff" >> "$GITHUB_STEP_SUMMARY" || fail=1
+              ' "$page" "$ff" | tee -a "$GITHUB_STEP_SUMMARY" || fail=1
+              node -e 'const r=require("./lh.json");if(r.runtimeError)console.log("Lighthouse runtime error:",r.runtimeError.code,r.runtimeError.message);for(const [k,a] of Object.entries(r.audits))if(a.score!==null&&a.score<0.9&&!["informative","notApplicable","manual"].includes(a.scoreDisplayMode))console.log("  low:",k,a.score,a.displayValue||"")' 
             done
           done
           [ $fail = 0 ] || { echo "::error::A Lighthouse score dropped below 90 (performance) or 95 (accessibility). See the Summary."; exit 1; }
@@ -134,4 +141,4 @@ jobs:
             const errs = r.errors + r.timeouts + (r.non2xx || 0);
             console.log(`## Load test (home page, 50 connections, 20 s)\n\n| Requests | Req/s (avg) | Latency p50 | p99 | Errors |\n|---|---|---|---|---|\n| ${r.requests.total} | ${Math.round(r.requests.average)} | ${r.latency.p50} ms | ${r.latency.p99} ms | ${errs} |`);
             if (errs > r.requests.total * 0.01) process.exit(1);
-          ' >> "$GITHUB_STEP_SUMMARY"
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
