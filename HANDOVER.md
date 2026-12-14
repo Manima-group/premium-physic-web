@@ -70,9 +70,20 @@ same names and sizes. The `<link>` tags live once in `index.html` between `HEAD-
 - `_headers` sets Cloudflare caching: CSS, JS and fonts are cached for a year, images and icons
   for a week, and HTML and `js/config.js` are always checked for updates, so edits to text,
   contact details and fees show up immediately.
-- CSS/JS links carry `?v=<hash>`. **After editing `css/styles.css` or any file in `js/` (other
-  than `config.js`), run `python3 tools/build.py`** so visitors get the new file. The test
-  suite fails if you forget.
+- CSS/JS links carry `?v=<hash>` so visitors always get the newest file. You don't need to do
+  anything for this: on every push to `main`, GitHub (`.github/workflows/site.yml`) runs
+  `tools/build.py` and, if any page was out of date, commits the rebuilt pages automatically.
+
+## Automatic checks on GitHub
+
+Every push to `main` (and every Monday morning) runs **Site checks** in the repository's
+Actions tab:
+1. rebuilds the pages if needed and runs the full test suite;
+2. waits for Cloudflare to deploy, then runs Lighthouse (mobile and desktop) and a short load
+   test against the live site, and shows the scores on the run's Summary page. The run fails
+   (and GitHub emails you) if performance drops below 90 or accessibility below 95.
+The live address it checks is `LIVE_URL` at the top of that file; switch it to
+`https://premiumphysics.in` once the domain points at Cloudflare.
 
 ## Tests
 

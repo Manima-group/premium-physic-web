@@ -1,0 +1,137 @@
+# Keeps the site built, tested and fast without anyone running commands by hand.
+#
+# 1. build-and-test: runs tools/build.py. If you edited CSS/JS (or anything else build.py
+#    generates from) and forgot to rebuild, it commits the rebuilt pages to main for you,
+#    then runs the full test suite (tests/).
+# 2. live-check: waits for Cloudflare to deploy that commit, then runs Lighthouse and a short
+#    load test against the live site and writes the scores to the run's Summary page.
+name: Site checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * 1" # Mondays 08:00 IST: re-check the live site's speed
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LIVE_URL: https://premium-physic-web.sainaveenadepu.workers.dev
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild pages (tools/build.py)
+        run: python3 tools/build.py
+
+      - name: Commit rebuilt pages if anything was out of date
+        id: commit
+        run: |
+          # sitemap.xml only changes its <lastmod> date on every build; ignore that on its own.
+          changed=$(git status --porcelain | grep -v ' sitemap.xml$' || true)
+          if [ -n "$changed" ] && [ "${{ github.event_name }}" = "push" ]; then
+            echo "Pages were out of date:"; echo "$changed"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Rebuild pages after edits (automatic, tools/build.py)"
+            git push
+          elif [ -n "$changed" ]; then
+            echo "::error::Pages are out of date. Run: python3 tools/build.py"; echo "$changed"; exit 1
+          else
+            git checkout -- sitemap.xml 2>/dev/null || true
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Install test tools
+        run: |
+          pip install pytest playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run tests
+        run: python3 -m pytest tests -q
+
+  live-check:
+    needs: build-and-test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-test.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Wait for Cloudflare to serve this version
+        run: |
+          want=$(grep -o 'css/styles.css?v=[0-9a-f]*' index.html | head -1)
+          for i in $(seq 1 40); do
+            got=$(curl -fsS "$LIVE_URL/?nocache=$RANDOM" | grep -o 'css/styles.css?v=[0-9a-f]*' | head -1 || true)
+            [ "$got" = "$want" ] && { echo "Live site is on $want"; exit 0; }
+            echo "Waiting for deploy ($i/40): live=$got expected=$want"; sleep 15
+          done
+          echo "::warning::Cloudflare had not deployed this version after 10 minutes; checking what is live anyway."
+
+      - name: Check caching and compression headers
+        run: |
+          {
+            echo "## Live headers"
+            echo '```'
+            for p in / /css/styles.css /js/config.js /assets/fonts/inter-latin.woff2 /favicon.ico; do
+              echo "$p"
+              curl -sS -o /dev/null -D - -H 'Accept-Encoding: br, gzip' "$LIVE_URL$p" | grep -iE '^(HTTP|cache-control|content-encoding)' | sed 's/^/  /'
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          curl -sSI "$LIVE_URL/css/styles.css" | grep -qi 'max-age=31536000' || echo "::warning::_headers caching rules are not being applied"
+
+      - name: Lighthouse (mobile and desktop)
+        run: |
+          npm i -g lighthouse@12 >/dev/null 2>&1
+          echo "## Lighthouse (performance / accessibility / best practices / SEO)" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Page | Form factor | Scores | LCP | CLS |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for page in "" simulations/ simulations/projectile-motion.html; do
+            for ff in mobile desktop; do
+              flag=""; [ $ff = desktop ] && flag="--preset=desktop"
+              lighthouse "$LIVE_URL/$page" $flag --quiet --chrome-flags="--headless=new --no-sandbox" \
+                --output=json --output-path=lh.json || { fail=1; continue; }
+              node -e '
+                const r = require("./lh.json"), c = r.categories, a = r.audits;
+                const s = ["performance","accessibility","best-practices","seo"].map(k => Math.round(c[k].score*100));
+                console.log(`| /${process.argv[1]} | ${process.argv[2]} | ${s.join(" / ")} | ${a["largest-contentful-paint"].displayValue} | ${a["cumulative-layout-shift"].displayValue} |`);
+                if (s[0] < 90 || s[1] < 95) process.exit(2);
+              ' "$page" "$ff" >> "$GITHUB_STEP_SUMMARY" || fail=1
+            done
+          done
+          [ $fail = 0 ] || { echo "::error::A Lighthouse score dropped below 90 (performance) or 95 (accessibility). See the Summary."; exit 1; }
+
+      - name: Load test (50 visitors at once for 20 seconds)
+        run: |
+          npm i -g autocannon@8 >/dev/null 2>&1
+          autocannon -c 50 -d 20 -H 'Accept-Encoding: br, gzip' --json "$LIVE_URL/" > load.json
+          node -e '
+            const r = require("./load.json");
+            const errs = r.errors + r.timeouts + (r.non2xx || 0);
+            console.log(`## Load test (home page, 50 connections, 20 s)\n\n| Requests | Req/s (avg) | Latency p50 | p99 | Errors |\n|---|---|---|---|---|\n| ${r.requests.total} | ${Math.round(r.requests.average)} | ${r.latency.p50} ms | ${r.latency.p99} ms | ${errs} |`);
+            if (errs > r.requests.total * 0.01) process.exit(1);
+          ' >> "$GITHUB_STEP_SUMMARY"
