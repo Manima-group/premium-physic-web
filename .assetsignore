@@ -12,3 +12,4 @@ assets/images/.gitkeep
 .wrangler
 tests
 .pytest_cache
+.github
