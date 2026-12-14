@@ -417,9 +417,13 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 
 /* ---------- responsive ---------- */
 @media (min-width:1280px){
-  .topics{display:block}
   .hero-art{justify-content:flex-start}
   .portrait{width:min(100%,390px);margin-left:4%}
+}
+/* Topic labels sit in the free space to the right of the photo, never on top of it.
+   Below 1440px there isn't room beside the photo, so they stay hidden. */
+@media (min-width:1440px){
+  .topics{display:block;right:auto;left:calc(4% + 390px + 32px);text-align:left;white-space:nowrap}
 }
 @media (max-width:1100px){
   .nav-cta span{display:none}

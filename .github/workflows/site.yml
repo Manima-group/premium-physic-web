@@ -3,7 +3,8 @@
 # 1. build-and-test: runs tools/build.py. If you edited CSS/JS (or anything else build.py
 #    generates from) and forgot to rebuild, it commits the rebuilt pages to main for you,
 #    then runs the full test suite (tests/).
-# 2. live-check: waits for Cloudflare to deploy that commit, then runs Lighthouse and a short
+# 2. deploy: publishes the commit to the Cloudflare Worker with wrangler.
+# 3. live-check: waits for Cloudflare to serve that commit, then runs Lighthouse and a short
 #    load test against the live site and writes the scores to the run's Summary page.
 name: Site checks
 
@@ -68,9 +69,33 @@ jobs:
       - name: Run tests
         run: python3 -m pytest tests -q
 
-  live-check:
+  deploy:
+    # Publishes the site to the Cloudflare Worker. Needs two repository secrets
+    # (Settings > Secrets and variables > Actions): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
     needs: build-and-test
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-test.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets so GitHub can deploy the site."
+            exit 1
+          fi
+          npx --yes wrangler@4 deploy
+
+  live-check:
+    needs: [build-and-test, deploy]
+    if: always() && needs.build-and-test.result == 'success' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
