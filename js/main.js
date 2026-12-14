@@ -68,7 +68,7 @@
           <p>${esc(c.summary)}</p>
           <ul class="covers">${(c.covers || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
           <div class="course-foot">
-            <a class="text-link" href="${esc(waLink(courseMsg(c.name)))}" target="_blank" rel="noopener" aria-label="Enquire about ${esc(c.name)} on WhatsApp">${ARROW}Enquire about this course</a>
+            <a class="text-link" href="${esc(waLink(courseMsg(c.name)))}" target="_blank" rel="noopener" aria-label="Enquire about this course: ${esc(c.name)}, on WhatsApp">${ARROW}Enquire about this course</a>
           </div>
         </div>
       </article>`).join("");
@@ -150,6 +150,7 @@
       const img = new Image();
       img.alt = P.alt || F.name || "Faculty photo";
       img.decoding = "async";
+      img.fetchPriority = "high";
       img.style.objectPosition = P.focalPoint || "50% 30%";
       img.width = 800; img.height = 1000;
       img.onerror = () => { media.innerHTML = ILLUSTRATION; };
@@ -157,7 +158,10 @@
       if (webp) {
         const pic = document.createElement("picture");
         const source = document.createElement("source");
-        source.type = "image/webp"; source.srcset = webp;
+        source.type = "image/webp";
+        const small = String(P.webpSmall || "").trim();
+        source.srcset = small ? `${small} 480w, ${webp} 800w` : webp;
+        if (small) source.sizes = "(min-width: 900px) 420px, 92vw";
         pic.append(source, img);
         img.src = src;
         media.appendChild(pic);
@@ -203,7 +207,7 @@
 
   /* ---------- mobile menu ---------- */
   const menuBtn = $(".menu-btn"), menu = $("#site-menu");
-  const setMenu = (open) => { menuBtn.setAttribute("aria-expanded", String(open)); menu.classList.toggle("open", open); $(".menu-label").textContent = open ? "Close" : "Menu"; };
+  const setMenu = (open) => { menuBtn.setAttribute("aria-expanded", String(open)); menu.classList.toggle("open", open); $(".menu-label").textContent = open ? "Close" : "Menu"; menuBtn.setAttribute("aria-label", open ? "Close menu" : "Menu"); };
   if (menuBtn && menu) {
     menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });

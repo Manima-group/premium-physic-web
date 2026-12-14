@@ -1,6 +1,6 @@
 # Premium Physics website: editing note
 
-Static site, no build step. Open `index.html` in a browser, or upload the whole folder to any static host.
+Static site, no build step needed to view it. Open `index.html` in a browser, or upload the whole folder to any static host.
 
 ```
 index.html        page structure and fixed copy
@@ -13,10 +13,13 @@ assets/images/    faculty photo (jithender-reddy.jpg / .webp) and logos
 ## Jithender Reddy's photo
 The photo is in place: `assets/images/jithender-reddy.jpg` (800 × 1000, 4:5) with a lighter WebP copy, `jithender-reddy.webp`.
 To replace it:
-1. Save the new photo over those two files (portrait 4:5, about 800 × 1000 px), or under new names.
-2. In `js/config.js`, under `faculty.photo`, point `src` at the JPG and `webp` at the WebP (leave `webp: ""` if you only have a JPG).
+1. Save the new photo over those files (portrait 4:5, about 800 × 1000 px), or under new names.
+   `jithender-reddy-480.webp` is a 480 × 600 copy that phones load instead (faster on mobile data).
+2. In `js/config.js`, under `faculty.photo`, point `src` at the JPG, `webp` at the WebP and
+   `webpSmall` at the small WebP (leave either WebP as `""` if you don't have it).
 3. Adjust `focalPoint` (e.g. `"50% 30%"`) to keep the face in frame, and check the `alt` text.
 Set `src` to `""` to go back to the physics illustration.
+4. Run `python3 tools/build.py` so the home page preloads the new photo (it still works without this, just a little slower).
 
 ## Update contact details
 In `js/config.js`, under `whatsapp`:
@@ -52,6 +55,36 @@ build step. `wrangler.jsonc` tells Cloudflare to publish this folder, and `.asse
 within a minute or two. The Worker is named `premium-physic-web` (it must match `name` in
 `wrangler.jsonc`), and `premiumphysics.in` and `www.premiumphysics.in` are attached as
 custom domains under the Worker's Settings, Domains & Routes.
+
+## Favicon and app icons
+
+Made from the Premium Physics logo: `favicon.ico` (16/32/48 px) at the top of the site, and
+`assets/icons/` (32 px, 180 px Apple touch icon, 192/512 px and a maskable 512 px for Android
+"Add to home screen", listed in `site.webmanifest`). To change them, replace those files with the
+same names and sizes. The `<link>` tags live once in `index.html` between `HEAD-ASSETS:START/END`;
+`tools/build.py` copies that block to every simulation page.
+
+## Speed
+
+- Fonts (Inter, Source Serif 4) are self-hosted in `assets/fonts/`: no Google Fonts requests.
+- `_headers` sets Cloudflare caching: CSS, JS and fonts are cached for a year, images and icons
+  for a week, and HTML and `js/config.js` are always checked for updates, so edits to text,
+  contact details and fees show up immediately.
+- CSS/JS links carry `?v=<hash>`. **After editing `css/styles.css` or any file in `js/` (other
+  than `config.js`), run `python3 tools/build.py`** so visitors get the new file. The test
+  suite fails if you forget.
+
+## Tests
+
+```
+pip install pytest playwright && python3 -m playwright install chromium   # once
+python3 -m pytest tests -q
+```
+
+185 checks: every internal link, anchor and image; WhatsApp numbers and prefilled messages;
+favicon files and sizes; no PhET links or iframes; no sideways scrolling and key content visible at
+375, 390, 768 and 1280 px; mobile menu by keyboard; tap target sizes; every simulation's sliders
+change what's on screen; no JavaScript errors, including with reduced motion.
 
 ## Analytics and marketing
 
