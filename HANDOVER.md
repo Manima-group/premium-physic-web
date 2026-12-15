@@ -51,8 +51,10 @@ Location is under `business`.
 
 Cloudflare Workers (static assets) serves this repository's `main` branch as-is; there is no
 build step. `wrangler.jsonc` tells Cloudflare to publish this folder, and `.assetsignore` keeps
-`tools/`, the Markdown notes and config files off the public site. Every push to `main` deploys
-within a minute or two. The Worker is named `premium-physic-web` (it must match `name` in
+`tools/`, the Markdown notes and config files off the public site. Every push to `main` is
+deployed by the **Site checks** GitHub workflow (`deploy` job, `npx wrangler deploy`) within a
+few minutes. It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a Cloudflare API token
+made from the "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. The Worker is named `premium-physic-web` (it must match `name` in
 `wrangler.jsonc`), and `premiumphysics.in` and `www.premiumphysics.in` are attached as
 custom domains under the Worker's Settings, Domains & Routes.
 

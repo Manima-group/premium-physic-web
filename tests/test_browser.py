@@ -157,3 +157,16 @@ def test_favicon_is_served(open_page, base_url):
     for href in page.eval_on_selector_all("link[rel=icon], link[rel=apple-touch-icon], link[rel=manifest]", "els => els.map(e => e.href)"):
         r = page.request.get(href)
         assert r.ok, href
+
+
+@pytest.mark.parametrize("width", [1280, 1366, 1440, 1536, 1920])
+def test_topic_labels_never_cover_photo(open_page, width):
+    page, _ = open_page("index.html", width, reduced_motion=True)
+    t = page.locator(".topics")
+    if not t.is_visible():
+        return
+    tb, pb = t.bounding_box(), page.locator("#portrait").bounding_box()
+    overlap = not (tb["x"] >= pb["x"] + pb["width"] or tb["x"] + tb["width"] <= pb["x"]
+                   or tb["y"] >= pb["y"] + pb["height"] or tb["y"] + tb["height"] <= pb["y"])
+    assert not overlap, (tb, pb)
+    assert tb["x"] + tb["width"] <= width, "labels run off the screen"
