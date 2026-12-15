@@ -245,7 +245,7 @@
   /* ---------- student conversations: speech bubbles fill in word by word while the speaker talks ---------- */
   $$("[data-talk]").forEach((talk) => {
     const bubbles = $$(".bubble", talk), replay = $(".talk-replay", talk);
-    if (reduced || !("IntersectionObserver" in window)) return; // everything stays visible and still
+    if (!("IntersectionObserver" in window)) return; // everything stays visible
     const words = bubbles.map((b) => {
       const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
       while (walk.nextNode()) nodes.push(walk.currentNode);
@@ -270,7 +270,7 @@
         const who = document.getElementById(bubbles[i].dataset.speaker);
         bubbles[i].classList.add("is-shown"); if (who) who.classList.add("is-talking");
         await wait(350);
-        const ws = words[i], gap = Math.max(45, Math.min(110, 3200 / ws.length));
+        const ws = words[i], gap = Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1);
         for (const w of ws) { if (id !== run) return; w.classList.add("on"); await wait(gap); }
         if (who) who.classList.remove("is-talking");
         await wait(900);
@@ -278,10 +278,17 @@
       if (replay && id === run) replay.hidden = false;
     };
     reset();
-    new IntersectionObserver((es) => es.forEach((e) => {
-      talk.classList.toggle("is-live", e.isIntersecting);
-      if (e.isIntersecting && !played) { played = true; play(); }
-    }), { threshold: 0.35 }).observe(talk);
+    // Start once the scene is well on screen. Checked on scroll too, because inside an embedded
+    // preview the observer only reports how much of the frame the outer page shows.
+    const check = () => {
+      if (played) return;
+      const r = talk.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      if (r.top < h * 0.75 && r.bottom > h * 0.2) { played = true; talk.classList.add("is-live"); play(); }
+    };
+    new IntersectionObserver((es) => es.forEach((e) => { talk.classList.toggle("is-live", e.isIntersecting); check(); }), { threshold: [0, 0.1, 0.25, 0.5] }).observe(talk);
+    let tick = 0; const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    check();
     if (replay) replay.addEventListener("click", () => { $$(".is-talking", talk).forEach((p) => p.classList.remove("is-talking")); play(); (window.ppTrack || (() => {}))("talk_replay"); });
   });
 

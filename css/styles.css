@@ -423,6 +423,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .talk-replay svg{width:18px;height:18px}
 .talk-replay:hover{border-color:var(--blue);color:var(--blue)}
 .talk-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:clamp(28px,4vw,44px);color:#fff;font-size:17px}
+.talk .w{opacity:.08;transition:opacity .3s ease}
+.talk .w.on{opacity:1}
 /* scene parts */
 .pp-mouth-open{transform:scaleY(0);transform-box:fill-box;transform-origin:center}
 .pp-eyes,.pp-head,.pp-body,.pp-gesture,.pp-lamp{transform-box:fill-box}
@@ -435,8 +437,6 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
   .talk.is-pending .bubble{opacity:0;transform:translateY(10px) scale(.97);transform-origin:var(--tail,20%) 100%}
   .talk .bubble{transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
   .talk .bubble.is-shown{opacity:1;transform:none}
-  .talk .w{opacity:.08;transition:opacity .3s ease}
-  .talk .w.on{opacity:1}
   .talk .pp-eyes{animation:ppBlink 5.2s infinite}
   .talk .pp-person:nth-of-type(2) .pp-eyes{animation-delay:1.7s}
   .talk .pp-body{animation:ppBreathe 4.6s ease-in-out infinite}
@@ -450,13 +450,13 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
   .talk .is-talking .pp-gesture-l{animation:ppWaveL 1.3s ease-in-out infinite}
   .talk:not(.is-live) *{animation-play-state:paused!important}
   @keyframes ppBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-  @keyframes ppBreathe{50%{transform:translateY(-2px)}}
-  @keyframes ppNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg) translateY(1px)}60%{transform:rotate(1.5deg)}}
-  @keyframes ppTilt{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+  @keyframes ppBreathe{50%{transform:translateY(-4px)}}
+  @keyframes ppNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg) translateY(2px)}60%{transform:rotate(3deg)}}
+  @keyframes ppTilt{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
   @keyframes ppTalk{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
-  @keyframes ppWaveR{0%,100%{transform:rotate(0)}40%{transform:rotate(-12deg)}70%{transform:rotate(5deg)}}
-  @keyframes ppWaveL{0%,100%{transform:rotate(0)}40%{transform:rotate(12deg)}70%{transform:rotate(-5deg)}}
-  @keyframes ppSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+  @keyframes ppWaveR{0%,100%{transform:rotate(0)}35%{transform:rotate(-22deg)}70%{transform:rotate(8deg)}}
+  @keyframes ppWaveL{0%,100%{transform:rotate(0)}35%{transform:rotate(22deg)}70%{transform:rotate(-8deg)}}
+  @keyframes ppSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 }
 @media (max-width:720px){
   .talk-bubbles,.talk-bubbles-2{flex-direction:column;align-items:stretch;gap:0;padding:0}
