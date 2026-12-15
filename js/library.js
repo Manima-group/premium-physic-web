@@ -17,6 +17,16 @@
     st[attr] = b.dataset[attr]; apply(); (window.ppTrack || (() => {}))("sim_filter", { [attr]: st[attr] });
   }));
   group("topic"); group("course");
+  // Subject tiles: pick the matching topic chip, then bring the results into view
+  const tiles = document.querySelectorAll(".tile[data-tile]");
+  const syncTiles = () => tiles.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tile === st.topic)));
+  document.querySelectorAll(".chip[data-topic]").forEach((b) => b.addEventListener("click", syncTiles));
+  tiles.forEach((t) => t.addEventListener("click", () => {
+    const chip = document.querySelector(`.chip[data-topic="${st.topic === t.dataset.tile ? "all" : t.dataset.tile}"]`);
+    if (chip) chip.click();
+    if (st.topic !== "all") document.getElementById("all-sims").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }));
+  const fromHash = location.hash.slice(1); if (fromHash) { const c = document.querySelector(`.chip[data-topic="${CSS.escape(fromHash)}"]`); if (c) c.click(); }
   let timer; q.addEventListener("input", () => { st.text = q.value; apply(); clearTimeout(timer); timer = setTimeout(() => st.text && (window.ppTrack || (() => {}))("sim_search", { term: st.text.slice(0, 40) }), 800); });
   document.getElementById("lib-reset").addEventListener("click", () => { q.value = ""; st.text = ""; document.querySelector('.chip[data-topic="all"]').click(); document.querySelector('.chip[data-course="all"]').click(); });
 })();

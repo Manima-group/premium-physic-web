@@ -242,6 +242,49 @@
     setTimeout(() => { b.textContent = "Copy link"; }, 2500);
   }));
 
+  /* ---------- student conversations: speech bubbles fill in word by word while the speaker talks ---------- */
+  $$("[data-talk]").forEach((talk) => {
+    const bubbles = $$(".bubble", talk), replay = $(".talk-replay", talk);
+    if (reduced || !("IntersectionObserver" in window)) return; // everything stays visible and still
+    const words = bubbles.map((b) => {
+      const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach((n) => {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
+        });
+        n.replaceWith(frag);
+      });
+      return $$(".w", b);
+    });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let run = 0, played = false;
+    const reset = () => { talk.classList.add("is-pending"); bubbles.forEach((b) => b.classList.remove("is-shown")); words.flat().forEach((w) => w.classList.remove("on")); };
+    const play = async () => {
+      const id = ++run; reset(); if (replay) replay.hidden = true; await wait(400);
+      for (let i = 0; i < bubbles.length; i++) {
+        if (id !== run) return;
+        const who = document.getElementById(bubbles[i].dataset.speaker);
+        bubbles[i].classList.add("is-shown"); if (who) who.classList.add("is-talking");
+        await wait(350);
+        const ws = words[i], gap = Math.max(45, Math.min(110, 3200 / ws.length));
+        for (const w of ws) { if (id !== run) return; w.classList.add("on"); await wait(gap); }
+        if (who) who.classList.remove("is-talking");
+        await wait(900);
+      }
+      if (replay && id === run) replay.hidden = false;
+    };
+    reset();
+    new IntersectionObserver((es) => es.forEach((e) => {
+      talk.classList.toggle("is-live", e.isIntersecting);
+      if (e.isIntersecting && !played) { played = true; play(); }
+    }), { threshold: 0.35 }).observe(talk);
+    if (replay) replay.addEventListener("click", () => { $$(".is-talking", talk).forEach((p) => p.classList.remove("is-talking")); play(); (window.ppTrack || (() => {}))("talk_replay"); });
+  });
+
   /* ---------- year ---------- */
   const y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
 }
