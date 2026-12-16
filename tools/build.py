@@ -217,6 +217,41 @@ def sim_page(s: dict) -> str:
 
 
 # ---------------------------------------------------------------- library page
+# Subject tiles on the simulation library (line icons, site palette)
+TILE_ICON = {
+    "Mechanics": '<path d="M8 50 H58 L58 18 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><g transform="rotate(-32.6 34 33)"><rect x="26" y="25" width="18" height="13" rx="2" fill="currentColor"/></g><path d="M18 50 A10 10 0 0 0 16.6 45" fill="none" stroke="currentColor" stroke-width="2"/>',
+    "Gravitation": '<circle cx="32" cy="32" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke="currentColor" stroke-width="2.4" transform="rotate(-18 32 32)"/><circle cx="54" cy="24" r="3.5" fill="currentColor"/>',
+    "Waves": '<path d="M4 32 C12 10 20 10 28 32 S44 54 52 32 S60 18 62 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 50 H60" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4"/>',
+    "Electricity": '<path d="M36 6 L18 36 H32 L26 58 L46 26 H32 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+    "Optics": '<path d="M32 10 L54 50 H10 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M2 36 L24 32" stroke="currentColor" stroke-width="2"/><path d="M40 30 L62 22 M41 33 L62 31 M41 36 L62 40" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',
+    "Modern physics": '<circle cx="32" cy="32" r="4.5" fill="currentColor"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-60 32 32)"/>',
+}
+TILE_BLURB = {
+    "Mechanics": "Motion, forces, energy and momentum",
+    "Gravitation": "Orbits, Kepler's laws and gravity",
+    "Waves": "Strings, interference and sound",
+    "Electricity": "Circuits, current and charges",
+    "Optics": "Lenses, rays and images",
+    "Modern physics": "Light, heat and the quantum world",
+}
+
+
+def subject_tiles(counts: dict) -> str:
+    tiles = "".join(
+        f'<li><button type="button" class="tile tile-{i % 6}" data-tile="{topic_id(t)}" aria-pressed="false" aria-controls="lib-grid">'
+        f'<span class="tile-name">{e(t)}</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">{TILE_ICON.get(t, "")}</svg>'
+        f'<span class="tile-blurb">{e(TILE_BLURB.get(t, ""))}</span>'
+        f'<span class="tile-count">{counts[t]} simulation{"s" if counts[t] != 1 else ""}</span></button></li>'
+        for i, t in enumerate(x for x in TOPICS if counts[x]))
+    return f"""<section class="band lib-subjects" aria-labelledby="subjects-h">
+  <div class="wrap">
+    <h2 id="subjects-h" class="subjects-h">Browse by subject</h2>
+    <ul class="tiles">{tiles}</ul>
+  </div>
+</section>
+"""
+
+
 def library() -> str:
     path = "simulations/"
     title = f"Physics Simulations for JEE, NEET and AP Physics | {SITE['name']}"
@@ -246,7 +281,7 @@ def library() -> str:
   </div>
 </section>
 
-<section class="band lib-band" aria-label="All simulations">
+""" + subject_tiles(counts) + f"""<section class="band lib-band" id="all-sims" aria-label="All simulations">
   <div class="wrap">
     <div class="lib-tools">
       <label class="search"><span class="sr-only">Search simulations</span>

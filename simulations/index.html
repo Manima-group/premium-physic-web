@@ -21,7 +21,7 @@
 <!-- HEAD-ASSETS:START (fonts, styles and icons; tools/build.py copies this block to every page) -->
 <link rel="preload" href="../assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/styles.css?v=c640c5d59a">
+<link rel="stylesheet" href="../css/styles.css?v=2a915c987e">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/icon-192.png">
@@ -35,8 +35,8 @@
 <header class="nav" id="top">
   <div class="nav-in">
     <a class="brand" href="../index.html">
-      <img class="brand-logo" src="../assets/images/premium-physics-logo-192.webp" alt="" width="78" height="78">
-      <span class="brand-text"><span class="brand-name">Premium Physics</span><span class="brand-sub">with Jithender Reddy</span><span class="brand-cred">BTech, IIT Madras</span></span>
+      <span class="logo-wrap"><img class="brand-logo" src="../assets/images/premium-physics-logo-192.webp" alt="" width="78" height="78"></span>
+      <span class="brand-text"><span class="brand-name">Premium Physics<sup class="tm">™</sup></span><span class="brand-sub">with Jithender Reddy</span><span class="brand-cred">BTech, IIT Madras</span></span>
     </a>
     <nav class="links" id="site-menu" aria-label="Main">
       <a href="../index.html#courses">Courses</a>
@@ -71,7 +71,13 @@
   </div>
 </section>
 
-<section class="band lib-band" aria-label="All simulations">
+<section class="band lib-subjects" aria-labelledby="subjects-h">
+  <div class="wrap">
+    <h2 id="subjects-h" class="subjects-h">Browse by subject</h2>
+    <ul class="tiles"><li><button type="button" class="tile tile-0" data-tile="mechanics" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Mechanics</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M8 50 H58 L58 18 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><g transform="rotate(-32.6 34 33)"><rect x="26" y="25" width="18" height="13" rx="2" fill="currentColor"/></g><path d="M18 50 A10 10 0 0 0 16.6 45" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="tile-blurb">Motion, forces, energy and momentum</span><span class="tile-count">6 simulations</span></button></li><li><button type="button" class="tile tile-1" data-tile="gravitation" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Gravitation</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="26" ry="9" fill="none" stroke="currentColor" stroke-width="2.4" transform="rotate(-18 32 32)"/><circle cx="54" cy="24" r="3.5" fill="currentColor"/></svg><span class="tile-blurb">Orbits, Kepler&#x27;s laws and gravity</span><span class="tile-count">2 simulations</span></button></li><li><button type="button" class="tile tile-2" data-tile="waves" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Waves</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 32 C12 10 20 10 28 32 S44 54 52 32 S60 18 62 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 50 H60" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4"/></svg><span class="tile-blurb">Strings, interference and sound</span><span class="tile-count">2 simulations</span></button></li><li><button type="button" class="tile tile-3" data-tile="electricity" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Electricity</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M36 6 L18 36 H32 L26 58 L46 26 H32 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="tile-blurb">Circuits, current and charges</span><span class="tile-count">3 simulations</span></button></li><li><button type="button" class="tile tile-4" data-tile="optics" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Optics</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 10 L54 50 H10 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M2 36 L24 32" stroke="currentColor" stroke-width="2"/><path d="M40 30 L62 22 M41 33 L62 31 M41 36 L62 40" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg><span class="tile-blurb">Lenses, rays and images</span><span class="tile-count">1 simulation</span></button></li><li><button type="button" class="tile tile-5" data-tile="modern-physics" aria-pressed="false" aria-controls="lib-grid"><span class="tile-name">Modern physics</span><svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="4.5" fill="currentColor"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-60 32 32)"/></svg><span class="tile-blurb">Light, heat and the quantum world</span><span class="tile-count">1 simulation</span></button></li></ul>
+  </div>
+</section>
+<section class="band lib-band" id="all-sims" aria-label="All simulations">
   <div class="wrap">
     <div class="lib-tools">
       <label class="search"><span class="sr-only">Search simulations</span>
@@ -161,7 +167,7 @@
   </a>
 </li><li class="sim-card" data-topic="gravitation" data-courses="jee neet ap" data-text="kepler&#x27;s laws and orbits launch a planet around the sun and see equal areas in equal times. gravitation">
   <a href="kepler-orbits.html" data-track="sim_card_click" data-label="kepler-orbits">
-    <div class="sim-thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="tg-kepler-orbits" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#DCE4F5"/></pattern></defs><rect width="320" height="180" fill="#F3F7FF"/><rect width="320" height="180" fill="url(#tg-kepler-orbits)"/><rect width="320" height="180" fill="#10234B"/><ellipse cx="170" cy="90" rx="120" ry="70" fill="none" stroke="#CFDBFF" stroke-width="1.5"/><path d="M110 90 L290 90 A120 70 0 0 0 268 50Z" fill="#FFD45A" opacity=".35"/><path d="M110 90 L60 140 A120 70 0 0 1 50 90Z" fill="#CFDBFF" opacity=".35"/><circle cx="110" cy="90" r="14" fill="#FFD45A"/><circle cx="268" cy="50" r="7" fill="#6E9BFF" stroke="#fff" stroke-width="2"/></svg></div>
+    <div class="sim-thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="tg-kepler-orbits" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#DCE4F5"/></pattern></defs><rect width="320" height="180" fill="#F3F7FF"/><rect width="320" height="180" fill="url(#tg-kepler-orbits)"/><rect width="320" height="180" fill="#10234B"/><ellipse cx="170" cy="90" rx="120" ry="80" fill="none" stroke="#CFDBFF" stroke-width="1.5"/><path d="M80.6 90.0 L256.0 34.2 L257.6 35.3 L259.1 36.4 L260.6 37.5 L262.0 38.7 L263.4 39.8 L264.8 41.0 L266.1 42.1 L267.4 43.3 L268.7 44.5 L269.9 45.7 L271.1 46.9 L272.2 48.1 L273.3 49.3 L274.4 50.5 L275.4 51.8 L276.4 53.0 L277.4 54.3 L278.3 55.5 L279.2 56.8 L280.0 58.1 L280.8 59.3 L281.6 60.6 L282.4 61.9 L283.1 63.2Z" fill="#FFD45A" opacity=".35"/><path d="M80.6 90.0 L101.3 155.6 L96.2 153.1 L91.1 150.3 L85.9 147.1 L80.6 143.4 L75.4 139.2 L70.2 134.5 L65.2 129.0 L60.5 122.8 L56.3 115.7 L53.0 107.7 L50.8 99.1 L50.0 90.0 L50.8 80.9 L53.0 72.3 L56.3 64.3 L60.5 57.2 L65.2 51.0 L70.2 45.5 L75.4 40.8 L80.6 36.6 L85.9 32.9 L91.1 29.7 L96.2 26.9 L101.3 24.4Z" fill="#CFDBFF" opacity=".35"/><circle cx="80.6" cy="90" r="12" fill="#FFD45A"/><circle cx="283.1" cy="63.2" r="7" fill="#6E9BFF" stroke="#fff" stroke-width="2"/></svg></div>
     <div class="sim-card-body">
       <span class="c-label">Gravitation</span>
       <h2>Kepler&#x27;s Laws and Orbits</h2>
@@ -265,7 +271,7 @@
     </ul>
     <div class="foot-main">
       <div class="foot-brand">
-        <div class="foot-id"><img class="foot-logo" src="../assets/images/premium-physics-logo-192.webp" alt="Premium Physics logo" width="88" height="88" loading="lazy"><div><p class="foot-name">Premium Physics</p><p class="foot-sub">with Jithender Reddy</p><p class="foot-cred">BTech, IIT Madras</p></div></div>
+        <div class="foot-id"><span class="logo-wrap"><img class="foot-logo" src="../assets/images/premium-physics-logo-192.webp" alt="Premium Physics trademark logo" width="88" height="88" loading="lazy"></span><div><p class="foot-name">Premium Physics<sup class="tm">™</sup></p><p class="foot-sub">with Jithender Reddy</p><p class="foot-cred">BTech, IIT Madras</p></div></div>
         <p>Physics coaching for JEE, NEET and AP Physics with Jithender Reddy.</p>
         <p class="foot-addr">Secunderabad, Telangana 500017, India</p>
       </div>
@@ -274,14 +280,14 @@
       </nav>
     </div>
     <div class="foot-bottom">
-      <p class="foot-legal">© <span id="year">2026</span> Premium Physics. All rights reserved.</p>
+      <p class="foot-legal">© <span id="year">2026</span> Premium Physics™. All rights reserved. <span class="foot-tm">Premium Physics™ and its logo are trademarks of Premium Physics (TM registration 2024).</span></p>
       <a class="foot-maker" href="https://www.manima.co.in" target="_blank" rel="noopener" data-track="manima_click" aria-label="Designed &amp; developed by Manima AI Tech (opens www.manima.co.in in a new tab)"><span class="foot-maker-text">Designed &amp; developed by <strong>Manima AI Tech</strong></span><span class="foot-maker-logo"><img src="../assets/images/manima-logo-120.png" alt="Manima logo" width="120" height="112" loading="lazy"></span></a>
     </div>
   </div>
 </footer>
 
 <script src="../js/config.js?v=3e6d186e76"></script>
-<script src="../js/main.js?v=32c09ae7ba"></script>
-<script src="../js/library.js?v=2b053af0ef" defer></script>
+<script src="../js/main.js?v=4bc38a62b8"></script>
+<script src="../js/library.js?v=d6759e82d3" defer></script>
 </body>
 </html>

@@ -242,6 +242,144 @@
     setTimeout(() => { b.textContent = "Copy link"; }, 2500);
   }));
 
+  /* ---------- student conversations ----------
+     Each scene plays whenever it scrolls into view: the speaker's mouth and hand move and the bubble
+     fills in word by word. With voice on, each line's recording (assets/audio/) plays and the words follow it. */
+  {
+    const talks = $$("[data-talk]");
+    const KEY = "pp-voice";
+    let voiceOn = false;
+    try { voiceOn = localStorage.getItem(KEY) === "on"; } catch (e) { /* storage off */ }
+    const clips = new Map(); // bubble -> Audio, made on first use
+    const clip = (b) => {
+      if (!b.dataset.audio) return null;
+      if (!clips.has(b)) { const a = new Audio(b.dataset.audio); a.preload = "auto"; clips.set(b, a); }
+      return clips.get(b);
+    };
+    const hush = () => clips.forEach((a) => a.pause());
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const setButtons = () => $$(".talk-voice").forEach((b) => {
+      b.hidden = false;
+      b.setAttribute("aria-pressed", String(voiceOn));
+      b.setAttribute("aria-label", voiceOn ? "Voice is on. Tap to mute" : "Voice is off. Tap to hear the students");
+      $(".talk-voice-label", b).textContent = voiceOn ? "Voice on" : "Voice off";
+    });
+    const scenes = talks.map((talk) => {
+      const bubbles = $$(".bubble", talk);
+      const words = bubbles.map((b) => {
+        const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
+        while (walk.nextNode()) nodes.push(walk.currentNode);
+        nodes.forEach((n) => {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
+          });
+          n.replaceWith(frag);
+        });
+        return $$(".w", b);
+      });
+      return { talk, bubbles, words, run: 0, inView: false };
+    });
+    const reset = (sc) => {
+      sc.talk.classList.add("is-pending");
+      sc.bubbles.forEach((b) => b.classList.remove("is-shown"));
+      sc.words.flat().forEach((w) => w.classList.remove("on"));
+      $$(".is-talking", sc.talk).forEach((p) => p.classList.remove("is-talking"));
+    };
+    const stop = (sc) => {
+      sc.run++;
+      sc.bubbles.forEach((b) => { const a = clips.get(b); if (a) a.pause(); });
+      reset(sc);
+    };
+    // Reveal one bubble's words. With voice on, play its recording and keep the words in step with it.
+    const say = (sc, i, id) => new Promise((done) => {
+      const ws = sc.words[i];
+      let shown = 0, finished = false, timer = 0;
+      const show = (n) => { while (shown < Math.min(n, ws.length)) ws[shown++].classList.add("on"); };
+      const finish = (cancelled) => { if (finished) return; finished = true; clearInterval(timer); if (!cancelled) show(ws.length); done(); };
+      const pace = (ms) => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (id !== sc.run) return finish(true);
+          show(shown + 1);
+          if (shown >= ws.length) finish();
+        }, ms);
+      };
+      const typeOnly = () => pace(Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1));
+      const a = voiceOn ? clip(sc.bubbles[i]) : null;
+      if (!a) { typeOnly(); return; }
+      try { a.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      const follow = () => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (id !== sc.run) { a.pause(); return finish(true); }
+          if (a.paused && !a.ended) { pace(70); return; } // muted mid-line: finish the words quickly
+          if (a.duration) show(Math.ceil((a.currentTime / a.duration) * ws.length * 1.06));
+        }, 80);
+      };
+      a.onended = () => { if (id === sc.run) finish(); };
+      const p = a.play();
+      const blocked = (e) => { if (e && e.name === "NotAllowedError") { voiceOn = false; setButtons(); } typeOnly(); }; // browser wants a tap first
+      if (p && p.then) p.then(follow, blocked); else follow();
+    });
+    const play = async (sc) => {
+      const id = ++sc.run;
+      reset(sc);
+      await wait(450);
+      for (let i = 0; i < sc.bubbles.length; i++) {
+        if (id !== sc.run) return;
+        const who = document.getElementById(sc.bubbles[i].dataset.speaker);
+        sc.bubbles[i].classList.add("is-shown");
+        if (who) who.classList.add("is-talking");
+        await wait(300);
+        await say(sc, i, id);
+        if (who) who.classList.remove("is-talking");
+        if (id !== sc.run) return;
+        await wait(700);
+      }
+    };
+    // Start when a scene is well on screen; reset once it has fully left, so it plays again next time.
+    const check = () => scenes.forEach((sc) => {
+      const r = sc.talk.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      const onScreen = r.top < h * 0.75 && r.bottom > h * 0.25, gone = r.bottom < 0 || r.top > h;
+      if (onScreen && !sc.inView) { sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
+      else if (gone && sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); }
+    });
+    if (scenes.length) {
+      scenes.forEach(reset);
+      setButtons();
+      $$(".talk-voice").forEach((b) => b.addEventListener("click", () => {
+        voiceOn = !voiceOn;
+        try { localStorage.setItem(KEY, voiceOn ? "on" : "off"); } catch (e) { /* storage off */ }
+        setButtons();
+        (window.ppTrack || (() => {}))("talk_voice", { state: voiceOn ? "on" : "off" });
+        // Inside the tap: load every line and "unlock" it, so phones (iOS especially) let it play later on scroll.
+        if (voiceOn) scenes.forEach((x) => x.bubbles.forEach((bb) => {
+          const a = clip(bb); if (!a) return;
+          a.muted = true;
+          const q = a.play();
+          const done = () => { a.pause(); a.muted = false; try { a.currentTime = 0; } catch (e) { /* not loaded */ } };
+          if (q && q.then) q.then(done, () => { a.muted = false; }); else done();
+        }));
+        const sc = scenes.find((x) => x.talk.contains(b));
+        if (!voiceOn) hush();
+        else if (sc) { stop(sc); sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
+      }));
+      if ("IntersectionObserver" in window) new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(document.getElementById("conversations") || document.body);
+      let tick = 0;
+      const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) scenes.forEach((sc) => { if (sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); } });
+        else check();
+      });
+      check();
+    }
+  }
+
   /* ---------- year ---------- */
   const y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
 }
