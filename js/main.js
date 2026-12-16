@@ -244,28 +244,22 @@
 
   /* ---------- student conversations ----------
      Each scene plays whenever it scrolls into view: the speaker's mouth and hand move and the bubble
-     fills in word by word. With voice on, the browser reads each line aloud (Web Speech API, no audio files). */
+     fills in word by word. With voice on, each line's recording (assets/audio/) plays and the words follow it. */
   {
     const talks = $$("[data-talk]");
-    const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
     const KEY = "pp-voice";
     let voiceOn = false;
     try { voiceOn = localStorage.getItem(KEY) === "on"; } catch (e) { /* storage off */ }
-    const VOICES = {
-      m1: { pitch: 1.0, rate: 1.0, pref: ["Rishi", "Microsoft Ravi", "Google UK English Male", "Daniel", "Alex"] },
-      m2: { pitch: 0.8, rate: 1.05, pref: ["Google UK English Male", "Rishi", "Microsoft Ravi", "Daniel", "Fred"] },
-      f: { pitch: 1.25, rate: 0.98, pref: ["Veena", "Microsoft Heera", "Google UK English Female", "Samantha", "Karen", "Moira"] },
+    const clips = new Map(); // bubble -> Audio, made on first use
+    const clip = (b) => {
+      if (!b.dataset.audio) return null;
+      if (!clips.has(b)) { const a = new Audio(b.dataset.audio); a.preload = "auto"; clips.set(b, a); }
+      return clips.get(b);
     };
-    const pickVoice = (kind) => {
-      const all = synth ? synth.getVoices() : [];
-      if (!all.length) return null;
-      const en = all.filter((v) => /^en/i.test(v.lang));
-      for (const name of VOICES[kind].pref) { const v = en.find((x) => x.name.includes(name)); if (v) return v; }
-      return en.find((v) => /en-IN/i.test(v.lang)) || en[0] || null;
-    };
+    const hush = () => clips.forEach((a) => a.pause());
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const setButtons = () => $$(".talk-voice").forEach((b) => {
-      b.hidden = !synth;
+      b.hidden = false;
       b.setAttribute("aria-pressed", String(voiceOn));
       b.setAttribute("aria-label", voiceOn ? "Voice is on. Tap to mute" : "Voice is off. Tap to hear the students");
       $(".talk-voice-label", b).textContent = voiceOn ? "Voice on" : "Voice off";
@@ -294,11 +288,15 @@
       sc.words.flat().forEach((w) => w.classList.remove("on"));
       $$(".is-talking", sc.talk).forEach((p) => p.classList.remove("is-talking"));
     };
-    const stop = (sc) => { sc.run++; if (synth) synth.cancel(); reset(sc); };
-    // Reveal one bubble's words. With voice on, follow the speech (word boundaries when the browser sends them).
+    const stop = (sc) => {
+      sc.run++;
+      sc.bubbles.forEach((b) => { const a = clips.get(b); if (a) a.pause(); });
+      reset(sc);
+    };
+    // Reveal one bubble's words. With voice on, play its recording and keep the words in step with it.
     const say = (sc, i, id) => new Promise((done) => {
-      const ws = sc.words[i], text = ws.map((w) => w.textContent).join(" ");
-      let shown = 0, finished = false, timer = 0, speaking = false;
+      const ws = sc.words[i];
+      let shown = 0, finished = false, timer = 0;
       const show = (n) => { while (shown < Math.min(n, ws.length)) ws[shown++].classList.add("on"); };
       const finish = (cancelled) => { if (finished) return; finished = true; clearInterval(timer); if (!cancelled) show(ws.length); done(); };
       const pace = (ms) => {
@@ -306,27 +304,25 @@
         timer = setInterval(() => {
           if (id !== sc.run) return finish(true);
           show(shown + 1);
-          if (shown >= ws.length && !speaking) finish();
+          if (shown >= ws.length) finish();
         }, ms);
       };
-      if (voiceOn && synth) {
-        const kind = sc.bubbles[i].dataset.voice || "m1", u = new SpeechSynthesisUtterance(text), v = pickVoice(kind);
-        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
-        u.pitch = VOICES[kind].pitch; u.rate = VOICES[kind].rate;
-        const starts = []; let pos = 0;
-        ws.forEach((w) => { starts.push(pos); pos += w.textContent.length + 1; });
-        u.onboundary = (e) => {
-          if (e.name && e.name !== "word") return;
-          clearInterval(timer);
-          show(starts.filter((c) => c <= e.charIndex).length);
-        };
-        // when speech ends (or the browser has no voice), any words still hidden finish typing quickly
-        u.onend = u.onerror = () => { speaking = false; if (id !== sc.run) finish(true); else if (shown >= ws.length) finish(); else pace(70); };
-        speaking = true;
-        synth.speak(u);
-        pace(370); // roughly speaking pace, until word boundaries arrive
-        setTimeout(() => { speaking = false; }, ws.length * 600 + 4000); // safety net if the end event never comes
-      } else pace(Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1));
+      const typeOnly = () => pace(Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1));
+      const a = voiceOn ? clip(sc.bubbles[i]) : null;
+      if (!a) { typeOnly(); return; }
+      try { a.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      const follow = () => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (id !== sc.run) { a.pause(); return finish(true); }
+          if (a.paused && !a.ended) { pace(70); return; } // muted mid-line: finish the words quickly
+          if (a.duration) show(Math.ceil((a.currentTime / a.duration) * ws.length * 1.06));
+        }, 80);
+      };
+      a.onended = () => { if (id === sc.run) finish(); };
+      const p = a.play();
+      const blocked = (e) => { if (e && e.name === "NotAllowedError") { voiceOn = false; setButtons(); } typeOnly(); }; // browser wants a tap first
+      if (p && p.then) p.then(follow, blocked); else follow();
     });
     const play = async (sc) => {
       const id = ++sc.run;
@@ -354,14 +350,21 @@
     if (scenes.length) {
       scenes.forEach(reset);
       setButtons();
-      if (synth) synth.getVoices(); // some browsers load the voice list lazily
       $$(".talk-voice").forEach((b) => b.addEventListener("click", () => {
         voiceOn = !voiceOn;
         try { localStorage.setItem(KEY, voiceOn ? "on" : "off"); } catch (e) { /* storage off */ }
         setButtons();
         (window.ppTrack || (() => {}))("talk_voice", { state: voiceOn ? "on" : "off" });
+        // Inside the tap: load every line and "unlock" it, so phones (iOS especially) let it play later on scroll.
+        if (voiceOn) scenes.forEach((x) => x.bubbles.forEach((bb) => {
+          const a = clip(bb); if (!a) return;
+          a.muted = true;
+          const q = a.play();
+          const done = () => { a.pause(); a.muted = false; try { a.currentTime = 0; } catch (e) { /* not loaded */ } };
+          if (q && q.then) q.then(done, () => { a.muted = false; }); else done();
+        }));
         const sc = scenes.find((x) => x.talk.contains(b));
-        if (!voiceOn) { if (synth) synth.cancel(); }
+        if (!voiceOn) hush();
         else if (sc) { stop(sc); sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
       }));
       if ("IntersectionObserver" in window) new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(document.getElementById("conversations") || document.body);

@@ -39,7 +39,7 @@ The "Sound familiar?" section in `index.html` (between Batch options and Faculty
 - **Speech text:** edit the `<p class="bubble">` paragraphs. `<strong class="hl-...">` marks highlighted words. The text is real HTML, so it is readable by search engines and screen readers.
 - **Drawings:** the inline `<svg class="pp-art">` illustrations (no image downloads). Each bubble's `data-speaker` names the student who "talks" while the words fill in; `--tail` / `--tail-m` set where the bubble's tail points on desktop / phone.
 - A scene plays every time it scrolls into view and resets once it leaves the screen. Visitors who prefer reduced motion still see the words type in, without body movement.
-- **Voice:** the "Voice off / Voice on" button reads the lines aloud with the browser's built-in voices (no audio files). Each bubble's `data-voice` (m1, m2 or f) picks the voice; tune pitch and speed in `VOICES` in `js/main.js`. Browsers only allow speech after the visitor taps something, so voice starts off; the choice is remembered on that device.
+- **Voice:** the "Voice off / Voice on" button plays recorded lines from `assets/audio/talk-*.mp3` (made with an open-source text-to-speech voice); each bubble's `data-audio` names its file, and the words follow the recording. Replace a file with a real student's recording (same name) to change a voice. Browsers only allow sound after the visitor taps something, so voice starts off; the choice is remembered on that device.
 
 ## Trademark
 The logo images carry the ™ mark, and the name shows "Premium Physics™" in the header and footer. The footer note reads "TM registration 2024"; change it in the `foot-legal` line of `index.html`, then run `python3 tools/build.py` to copy it to every page.
