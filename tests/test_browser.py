@@ -100,6 +100,8 @@ def test_projectile_angle_keyboard_and_text_result(open_page):
     page, errors = open_page("index.html", 390)
     rng, out = page.locator("#angle"), page.locator("#r-range")
     rng.scroll_into_view_if_needed()
+    # the home-page sim scripts load only once the section nears the screen
+    page.wait_for_function("document.getElementById('r-range').textContent.trim().endsWith('m')")
     before = out.inner_text()
     rng.focus()
     for _ in range(15):  # 40° -> 55° (not 50°: 40° and 50° give the same range)
