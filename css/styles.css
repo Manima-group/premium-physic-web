@@ -398,6 +398,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 /* the drawings are heavy: let the browser skip them until they are near the screen */
 #conversations{content-visibility:auto;contain-intrinsic-size:auto 2200px}
 /* Below-the-fold sections skip layout until they near the screen (faster first load on phones; looks the same) */
+#courses{content-visibility:auto;contain-intrinsic-size:auto 1800px}
 #batches{content-visibility:auto;contain-intrinsic-size:auto 1000px}
 #faculty{content-visibility:auto;contain-intrinsic-size:auto 1300px}
 #simulations{content-visibility:auto;contain-intrinsic-size:auto 5000px}
