@@ -261,28 +261,39 @@
     const setButtons = () => $$(".talk-voice").forEach((b) => {
       b.hidden = false;
       b.setAttribute("aria-pressed", String(voiceOn));
-      b.setAttribute("aria-label", voiceOn ? "Voice is on. Tap to mute" : "Voice is off. Tap to hear the students");
+      b.setAttribute("aria-label", voiceOn ? "Voice on, tap to mute" : "Voice off, tap to hear the students");
       $(".talk-voice-label", b).textContent = voiceOn ? "Voice on" : "Voice off";
     });
-    const scenes = talks.map((talk) => {
-      const bubbles = $$(".bubble", talk);
-      const words = bubbles.map((b) => {
-        const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
-        while (walk.nextNode()) nodes.push(walk.currentNode);
-        nodes.forEach((n) => {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.append(part); return; }
-            const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
-          });
-          n.replaceWith(frag);
+    // The drawings are separate SVG files (assets/scenes/), fetched and placed inline when a scene nears the screen,
+    // so they cost nothing at page load and can still be animated by the page's CSS.
+    const arts = new Map();
+    const hydrate = (talk) => {
+      if (arts.has(talk)) return arts.get(talk);
+      const box = $(".talk-art[data-art]", talk);
+      const job = !box ? Promise.resolve() : fetch(box.dataset.art).then((r) => (r.ok ? r.text() : "")).then((svg) => {
+        if (svg.trim().startsWith("<svg")) box.innerHTML = svg;
+      }).catch(() => {});
+      arts.set(talk, job);
+      return job;
+    };
+    // Wrap each word in a span the first time a scene plays (not at page load).
+    const split = (b) => {
+      const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach((n) => {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
         });
-        return $$(".w", b);
+        n.replaceWith(frag);
       });
-      return { talk, bubbles, words, run: 0, inView: false };
-    });
+      return $$(".w", b);
+    };
+    const scenes = talks.map((talk) => ({ talk, bubbles: $$(".bubble", talk), words: null, run: 0, inView: false }));
     const reset = (sc) => {
+      if (!sc.words) sc.words = sc.bubbles.map(split);
       sc.talk.classList.add("is-pending");
       sc.bubbles.forEach((b) => b.classList.remove("is-shown"));
       sc.words.flat().forEach((w) => w.classList.remove("on"));
@@ -327,7 +338,7 @@
     const play = async (sc) => {
       const id = ++sc.run;
       reset(sc);
-      await wait(450);
+      await Promise.all([hydrate(sc.talk), wait(450)]);
       for (let i = 0; i < sc.bubbles.length; i++) {
         if (id !== sc.run) return;
         const who = document.getElementById(sc.bubbles[i].dataset.speaker);
@@ -348,7 +359,7 @@
       else if (gone && sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); }
     });
     if (scenes.length) {
-      scenes.forEach(reset);
+      talks.forEach((t) => t.classList.add("is-pending")); // bubbles stay hidden until their scene plays
       setButtons();
       $$(".talk-voice").forEach((b) => b.addEventListener("click", () => {
         voiceOn = !voiceOn;
@@ -367,6 +378,10 @@
         if (!voiceOn) hush();
         else if (sc) { stop(sc); sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
       }));
+      if ("IntersectionObserver" in window) {
+        const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { hydrate(e.target); near.unobserve(e.target); } }), { rootMargin: "900px 0px" });
+        talks.forEach((t) => near.observe(t));
+      } else talks.forEach(hydrate);
       if ("IntersectionObserver" in window) new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(document.getElementById("conversations") || document.body);
       let tick = 0;
       const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
