@@ -405,9 +405,10 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .talk-cap{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:18px}
 .talk-no{font:500 15px/1 var(--serif);letter-spacing:0;color:var(--navy);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--yellow)}
 .talk-bubbles{position:relative;z-index:2;display:flex;gap:18px;align-items:flex-end;margin-bottom:-14px;padding:0 2%}
-.talk-bubbles .bubble{max-width:62%;margin-left:4%}
-.talk-bubbles-2 .bubble:first-child{flex:0 0 30%;max-width:none;margin-left:3%}
-.talk-bubbles-2 .bubble:last-child{flex:1;max-width:none;margin-left:0}
+.talk-pair .bubble:first-child{flex:1}
+.talk-pair .bubble:last-child{flex:0 0 32%}
+.talk-solo{justify-content:center}
+.talk-solo .bubble{max-width:72%}
 .bubble{position:relative;margin:0 0 18px;padding:18px 22px;border-radius:24px;font:400 clamp(17px,1.7vw,21px)/1.45 var(--serif);color:var(--navy);text-wrap:pretty;box-shadow:0 14px 30px -18px rgba(16,35,75,.45)}
 .bubble::after{content:"";position:absolute;left:var(--tail,20%);bottom:-11px;width:24px;height:24px;background:inherit;border:inherit;border-top:0;border-left:0;transform:rotate(45deg);border-radius:0 0 6px 0}
 .bubble-navy{background:var(--navy);color:#fff}
@@ -459,11 +460,9 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
   @keyframes ppSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 }
 @media (max-width:720px){
-  .talk-bubbles,.talk-bubbles-2{flex-direction:column;align-items:stretch;gap:0;padding:0}
-  .talk-bubbles .bubble,.talk-bubbles-2 .bubble:first-child,.talk-bubbles-2 .bubble:last-child{max-width:none;margin-left:0;flex:none;padding:16px 18px}
-  .talk-bubbles .bubble{--tail:var(--tail-m,20%)}
-  .talk-bubbles-2 .bubble:first-child{margin-right:22%}
-  .talk-bubbles-2 .bubble:last-child{margin-left:8%}
+  .talk-bubbles{flex-direction:column;align-items:stretch;gap:0;padding:0}
+  .talk-bubbles .bubble{max-width:none;margin-left:0;flex:none;padding:16px 18px;--tail:var(--tail-m,20%)}
+  .talk-pair .bubble:last-child{margin-left:22%;flex:none}
   .talk-replay{right:10px;bottom:10px;min-height:40px;padding:0 12px}
 }
 
@@ -486,7 +485,10 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .foot-bottom{border-top:1px solid rgba(255,255,255,.14);padding-top:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
 .foot-legal{font-size:13.5px}
 .foot-tm{display:block;margin-top:4px;opacity:.75;font-size:12.5px}
-.tm{font-family:var(--sans);font-size:.42em;font-weight:600;vertical-align:super;line-height:0;margin-left:.12em;letter-spacing:0}
+.tm{font-family:var(--sans);font-size:.5em;font-weight:700;vertical-align:super;line-height:0;margin-left:.1em;letter-spacing:0}
+.logo-wrap{position:relative;flex:none;display:block}
+.logo-tm{position:absolute;right:-3px;top:-2px;font:700 10px/1 var(--sans);letter-spacing:.02em;color:var(--navy);background:var(--yellow);border-radius:999px;padding:3px 4px;box-shadow:0 0 0 2px #fff}
+.foot .logo-tm{font-size:11px;right:-2px;top:0;box-shadow:0 0 0 2px var(--navy)}
 .foot-maker{display:inline-flex;align-items:center;gap:14px;color:#fff;text-decoration:none;font-size:14px;letter-spacing:.01em}
 .foot-maker strong{color:var(--yellow);font-weight:700}
 .foot-maker-logo{display:flex;transition:transform .2s ease}
