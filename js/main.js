@@ -242,55 +242,140 @@
     setTimeout(() => { b.textContent = "Copy link"; }, 2500);
   }));
 
-  /* ---------- student conversations: speech bubbles fill in word by word while the speaker talks ---------- */
-  $$("[data-talk]").forEach((talk) => {
-    const bubbles = $$(".bubble", talk), replay = $(".talk-replay", talk);
-    if (!("IntersectionObserver" in window)) return; // everything stays visible
-    const words = bubbles.map((b) => {
-      const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
-      while (walk.nextNode()) nodes.push(walk.currentNode);
-      nodes.forEach((n) => {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.append(part); return; }
-          const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
-        });
-        n.replaceWith(frag);
-      });
-      return $$(".w", b);
-    });
+  /* ---------- student conversations ----------
+     Each scene plays whenever it scrolls into view: the speaker's mouth and hand move and the bubble
+     fills in word by word. With voice on, the browser reads each line aloud (Web Speech API, no audio files). */
+  {
+    const talks = $$("[data-talk]");
+    const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+    const KEY = "pp-voice";
+    let voiceOn = false;
+    try { voiceOn = localStorage.getItem(KEY) === "on"; } catch (e) { /* storage off */ }
+    const VOICES = {
+      m1: { pitch: 1.0, rate: 1.0, pref: ["Rishi", "Microsoft Ravi", "Google UK English Male", "Daniel", "Alex"] },
+      m2: { pitch: 0.8, rate: 1.05, pref: ["Google UK English Male", "Rishi", "Microsoft Ravi", "Daniel", "Fred"] },
+      f: { pitch: 1.25, rate: 0.98, pref: ["Veena", "Microsoft Heera", "Google UK English Female", "Samantha", "Karen", "Moira"] },
+    };
+    const pickVoice = (kind) => {
+      const all = synth ? synth.getVoices() : [];
+      if (!all.length) return null;
+      const en = all.filter((v) => /^en/i.test(v.lang));
+      for (const name of VOICES[kind].pref) { const v = en.find((x) => x.name.includes(name)); if (v) return v; }
+      return en.find((v) => /en-IN/i.test(v.lang)) || en[0] || null;
+    };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    let run = 0, played = false;
-    const reset = () => { talk.classList.add("is-pending"); bubbles.forEach((b) => b.classList.remove("is-shown")); words.flat().forEach((w) => w.classList.remove("on")); };
-    const play = async () => {
-      const id = ++run; reset(); if (replay) replay.hidden = true; await wait(400);
-      for (let i = 0; i < bubbles.length; i++) {
-        if (id !== run) return;
-        const who = document.getElementById(bubbles[i].dataset.speaker);
-        bubbles[i].classList.add("is-shown"); if (who) who.classList.add("is-talking");
-        await wait(350);
-        const ws = words[i], gap = Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1);
-        for (const w of ws) { if (id !== run) return; w.classList.add("on"); await wait(gap); }
+    const setButtons = () => $$(".talk-voice").forEach((b) => {
+      b.hidden = !synth;
+      b.setAttribute("aria-pressed", String(voiceOn));
+      b.setAttribute("aria-label", voiceOn ? "Voice is on. Tap to mute" : "Voice is off. Tap to hear the students");
+      $(".talk-voice-label", b).textContent = voiceOn ? "Voice on" : "Voice off";
+    });
+    const scenes = talks.map((talk) => {
+      const bubbles = $$(".bubble", talk);
+      const words = bubbles.map((b) => {
+        const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
+        while (walk.nextNode()) nodes.push(walk.currentNode);
+        nodes.forEach((n) => {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const w = document.createElement("span"); w.className = "w"; w.textContent = part; frag.append(w);
+          });
+          n.replaceWith(frag);
+        });
+        return $$(".w", b);
+      });
+      return { talk, bubbles, words, run: 0, inView: false };
+    });
+    const reset = (sc) => {
+      sc.talk.classList.add("is-pending");
+      sc.bubbles.forEach((b) => b.classList.remove("is-shown"));
+      sc.words.flat().forEach((w) => w.classList.remove("on"));
+      $$(".is-talking", sc.talk).forEach((p) => p.classList.remove("is-talking"));
+    };
+    const stop = (sc) => { sc.run++; if (synth) synth.cancel(); reset(sc); };
+    // Reveal one bubble's words. With voice on, follow the speech (word boundaries when the browser sends them).
+    const say = (sc, i, id) => new Promise((done) => {
+      const ws = sc.words[i], text = ws.map((w) => w.textContent).join(" ");
+      let shown = 0, finished = false, timer = 0, speaking = false;
+      const show = (n) => { while (shown < Math.min(n, ws.length)) ws[shown++].classList.add("on"); };
+      const finish = (cancelled) => { if (finished) return; finished = true; clearInterval(timer); if (!cancelled) show(ws.length); done(); };
+      const pace = (ms) => {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (id !== sc.run) return finish(true);
+          show(shown + 1);
+          if (shown >= ws.length && !speaking) finish();
+        }, ms);
+      };
+      if (voiceOn && synth) {
+        const kind = sc.bubbles[i].dataset.voice || "m1", u = new SpeechSynthesisUtterance(text), v = pickVoice(kind);
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
+        u.pitch = VOICES[kind].pitch; u.rate = VOICES[kind].rate;
+        const starts = []; let pos = 0;
+        ws.forEach((w) => { starts.push(pos); pos += w.textContent.length + 1; });
+        u.onboundary = (e) => {
+          if (e.name && e.name !== "word") return;
+          clearInterval(timer);
+          show(starts.filter((c) => c <= e.charIndex).length);
+        };
+        // when speech ends (or the browser has no voice), any words still hidden finish typing quickly
+        u.onend = u.onerror = () => { speaking = false; if (id !== sc.run) finish(true); else if (shown >= ws.length) finish(); else pace(70); };
+        speaking = true;
+        synth.speak(u);
+        pace(370); // roughly speaking pace, until word boundaries arrive
+        setTimeout(() => { speaking = false; }, ws.length * 600 + 4000); // safety net if the end event never comes
+      } else pace(Math.max(45, Math.min(110, 3200 / ws.length)) * (reduced ? 0.6 : 1));
+    });
+    const play = async (sc) => {
+      const id = ++sc.run;
+      reset(sc);
+      await wait(450);
+      for (let i = 0; i < sc.bubbles.length; i++) {
+        if (id !== sc.run) return;
+        const who = document.getElementById(sc.bubbles[i].dataset.speaker);
+        sc.bubbles[i].classList.add("is-shown");
+        if (who) who.classList.add("is-talking");
+        await wait(300);
+        await say(sc, i, id);
         if (who) who.classList.remove("is-talking");
-        await wait(900);
+        if (id !== sc.run) return;
+        await wait(700);
       }
-      if (replay && id === run) replay.hidden = false;
     };
-    reset();
-    // Start once the scene is well on screen. Checked on scroll too, because inside an embedded
-    // preview the observer only reports how much of the frame the outer page shows.
-    const check = () => {
-      if (played) return;
-      const r = talk.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
-      if (r.top < h * 0.75 && r.bottom > h * 0.2) { played = true; talk.classList.add("is-live"); play(); }
-    };
-    new IntersectionObserver((es) => es.forEach((e) => { talk.classList.toggle("is-live", e.isIntersecting); check(); }), { threshold: [0, 0.1, 0.25, 0.5] }).observe(talk);
-    let tick = 0; const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
-    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
-    check();
-    if (replay) replay.addEventListener("click", () => { $$(".is-talking", talk).forEach((p) => p.classList.remove("is-talking")); play(); (window.ppTrack || (() => {}))("talk_replay"); });
-  });
+    // Start when a scene is well on screen; reset once it has fully left, so it plays again next time.
+    const check = () => scenes.forEach((sc) => {
+      const r = sc.talk.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      const onScreen = r.top < h * 0.75 && r.bottom > h * 0.25, gone = r.bottom < 0 || r.top > h;
+      if (onScreen && !sc.inView) { sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
+      else if (gone && sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); }
+    });
+    if (scenes.length) {
+      scenes.forEach(reset);
+      setButtons();
+      if (synth) synth.getVoices(); // some browsers load the voice list lazily
+      $$(".talk-voice").forEach((b) => b.addEventListener("click", () => {
+        voiceOn = !voiceOn;
+        try { localStorage.setItem(KEY, voiceOn ? "on" : "off"); } catch (e) { /* storage off */ }
+        setButtons();
+        (window.ppTrack || (() => {}))("talk_voice", { state: voiceOn ? "on" : "off" });
+        const sc = scenes.find((x) => x.talk.contains(b));
+        if (!voiceOn) { if (synth) synth.cancel(); }
+        else if (sc) { stop(sc); sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
+      }));
+      if ("IntersectionObserver" in window) new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(document.getElementById("conversations") || document.body);
+      let tick = 0;
+      const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) scenes.forEach((sc) => { if (sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); } });
+        else check();
+      });
+      check();
+    }
+  }
 
   /* ---------- year ---------- */
   const y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
