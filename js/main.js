@@ -403,6 +403,21 @@
     }
   }
 
+  /* ---------- home-page simulations: load their scripts only when the section nears the screen ---------- */
+  const lazySims = () => {
+    const lazy = $$("script[data-lazy-sim]");
+    const load = () => lazy.splice(0).forEach((s) => { const n = document.createElement("script"); n.src = s.getAttribute("src"); document.body.append(n); });
+    const sec = document.getElementById("simulations");
+    if (lazy.length) {
+      if (sec && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "1200px 0px" });
+        io.observe(sec);
+        if (location.hash === "#simulations") load();
+      } else addEventListener("load", load);
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lazySims); else lazySims();
+
   /* ---------- year ---------- */
   const y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
 }
