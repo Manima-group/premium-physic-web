@@ -291,7 +291,7 @@
       });
       return $$(".w", b);
     };
-    const scenes = talks.map((talk) => ({ talk, bubbles: $$(".bubble", talk), words: null, run: 0, inView: false }));
+    const scenes = talks.map((talk) => ({ talk, bubbles: $$(".bubble", talk), words: null, run: 0, inView: false, near: false }));
     const reset = (sc) => {
       if (!sc.words) sc.words = sc.bubbles.map(split);
       sc.talk.classList.add("is-pending");
@@ -352,7 +352,9 @@
       }
     };
     // Start when a scene is well on screen; reset once it has fully left, so it plays again next time.
+    // Only scenes near the screen are measured, so nothing forces the (skipped) section to render early.
     const check = () => scenes.forEach((sc) => {
+      if (!sc.near && !sc.inView) return;
       const r = sc.talk.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
       const onScreen = r.top < h * 0.75 && r.bottom > h * 0.25, gone = r.bottom < 0 || r.top > h;
       if (onScreen && !sc.inView) { sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
@@ -379,10 +381,16 @@
         else if (sc) { stop(sc); sc.inView = true; sc.talk.classList.add("is-live"); play(sc); }
       }));
       if ("IntersectionObserver" in window) {
-        const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { hydrate(e.target); near.unobserve(e.target); } }), { rootMargin: "900px 0px" });
-        talks.forEach((t) => near.observe(t));
-      } else talks.forEach(hydrate);
-      if ("IntersectionObserver" in window) new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(document.getElementById("conversations") || document.body);
+        const nearby = new IntersectionObserver((es) => {
+          es.forEach((e) => {
+            const sc = scenes.find((x) => x.talk === e.target);
+            sc.near = e.isIntersecting;
+            if (sc.near) hydrate(sc.talk);
+          });
+          check();
+        }, { rootMargin: "900px 0px" });
+        talks.forEach((t) => nearby.observe(t));
+      } else { scenes.forEach((sc) => { sc.near = true; hydrate(sc.talk); }); setTimeout(check, 0); }
       let tick = 0;
       const onScroll = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; check(); }); };
       addEventListener("scroll", onScroll, { passive: true });
@@ -391,7 +399,7 @@
         if (document.hidden) scenes.forEach((sc) => { if (sc.inView) { sc.inView = false; sc.talk.classList.remove("is-live"); stop(sc); } });
         else check();
       });
-      check();
+      // no check() here: the observers report after the first layout, so page load forces no extra layout
     }
   }
 
