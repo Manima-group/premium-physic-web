@@ -153,7 +153,7 @@ jobs:
                 const row = `| /${process.argv[1]} | ${process.argv[2]} | ${s.join(" / ")} | ${a["largest-contentful-paint"].displayValue} | ${a["cumulative-layout-shift"].displayValue} |`;
                 console.log(row); console.error(row);
                 if (s[0] < 90 || s[1] < 95) process.exit(2);
-              '' "$page" "$ff" >> "$GITHUB_STEP_SUMMARY" || fail=1
+              ' "$page" "$ff" >> "$GITHUB_STEP_SUMMARY" || fail=1
               node -e 'const r=require("./lh.json");if(r.runtimeError)console.log("Lighthouse runtime error:",r.runtimeError.code,r.runtimeError.message);for(const [k,a] of Object.entries(r.audits))if(a.score!==null&&a.score<0.9&&!["informative","notApplicable","manual"].includes(a.scoreDisplayMode))console.log("  low:",k,a.score,a.displayValue||"")' 
             done
           done
