@@ -395,6 +395,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 
 /* ---------- student conversations (animated scenes; drawings are inline SVG in index.html) ---------- */
 .band-navy{background:var(--navy);color:#C9D5F2;position:relative;overflow:hidden}
+/* the drawings are heavy: let the browser skip them until they are near the screen */
+#conversations{content-visibility:auto;contain-intrinsic-size:auto 2200px}
 .band-navy::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
 .band-navy>.wrap{position:relative}
 .band-navy h2{color:#fff}
@@ -426,7 +428,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #fff,0 0 
 .hl-num{color:var(--blue);font-weight:700}
 .hl-blue{color:var(--blue);font-weight:600}
 .hl-mark{font-weight:600;background:linear-gradient(transparent 58%,rgba(255,212,90,.85) 58%)}
-.talk-art{position:relative;margin:0 calc(-1 * clamp(18px,2.6vw,30px))}
+.talk-art{position:relative;aspect-ratio:960/440;margin:0 calc(-1 * clamp(18px,2.6vw,30px))}
 .talk-art svg{display:block;width:100%;height:auto}
 .talk-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:clamp(28px,4vw,44px);color:#fff;font-size:17px}
 .talk .w{opacity:.08;transition:opacity .3s ease}
