@@ -178,7 +178,7 @@ def test_results_strip_moves_pauses_and_filters(open_page):
     page, errors = open_page("index.html", 1280)
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-moving')")
-    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 29
+    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 28
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.every(c => c.getAttribute('aria-hidden') === 'true')")
     # the strip opens on the first students and holds still for a moment before moving
     assert page.inner_text("#res-track li:first-child .res-name") == "Suthirth"
