@@ -132,11 +132,6 @@ p{margin:0}
 .res-chip:hover{border-color:var(--blue);color:var(--blue)}
 .res-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .res-chip .res-count{font-weight:500;opacity:.7;margin-left:6px}
-.res-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:var(--blue);font:600 14.5px/1 var(--sans);cursor:pointer}
-.res-toggle:hover{background:var(--tint)}
-.res-toggle svg{width:14px;height:14px}
-.res-toggle .res-ico-play,.res-toggle[aria-pressed="true"] .res-ico-pause{display:none}
-.res-toggle[aria-pressed="true"] .res-ico-play{display:block}
 .res-marquee{position:relative;margin:0 calc(-1 * var(--gut));overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);--fade:clamp(28px,8vw,140px)}
 .res-track{list-style:none;margin:0;padding:8px var(--gut) 28px max(var(--gut),calc(var(--fade) - 20px));display:flex;gap:clamp(14px,1.6vw,22px);width:max-content;will-change:transform}
 .res-marquee.is-moving{cursor:grab}
@@ -187,9 +182,7 @@ p{margin:0}
   .res-bar{flex-wrap:nowrap;gap:8px;margin:0 calc(-1 * var(--gut)) 16px;padding:0 var(--gut)}
   .res-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0}
   .res-filters::-webkit-scrollbar{display:none}
-  .res-toggle{flex:none;padding:0 10px}
-  .res-toggle-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-}
+    }
 
 /* ---------- courses ---------- */
 .course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}

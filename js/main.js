@@ -403,11 +403,11 @@
     }
   }
 
-  /* ---------- student results: a moving strip that pauses on hover, touch, focus or the Pause button ---------- */
+  /* ---------- student results: a moving strip that pauses on hover, touch or keyboard focus ---------- */
   const RES = C.results || {};
   const resTrack = $("#res-track"), resBox = $("#res-marquee");
   if (resTrack && resBox && Array.isArray(RES.students) && RES.students.length) {
-    const filtersEl = $("#res-filters"), toggle = $("#res-toggle"), status = $("#res-status");
+    const filtersEl = $("#res-filters"), status = $("#res-status");
     const filters = Array.isArray(RES.filters) && RES.filters.length ? RES.filters : [{ id: "all", label: "All" }];
     const speed = Number(RES.speed) > 0 ? Number(RES.speed) : 38;
     const initials = (n) => String(n).split(/\s+/).map((w) => w[0] || "").slice(0, 2).join("").toUpperCase();
@@ -434,7 +434,7 @@
     const inGroup = (f) => RES.students.filter((st) => f === "all" || st.group === f);
     let current = "all", list = inGroup("all");
     let x = 0, v = 0, loopW = 0, mode = "", last = 0, raf = 0;
-    const why = { hover: false, touch: false, focus: false, button: false, away: true, hidden: document.hidden };
+    const why = { hover: false, touch: false, focus: false, away: true, hidden: document.hidden };
     let resumeTimer = 0, drag = null;
 
     if (filtersEl) {
@@ -445,7 +445,7 @@
     }
 
     const setX = () => { resTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; };
-    const paused = () => why.hover || why.touch || why.focus || why.button || why.away || why.hidden || !!drag;
+    const paused = () => why.hover || why.touch || why.focus || why.away || why.hidden || !!drag;
     const frame = (t) => {
       raf = 0;
       if (mode !== "moving") return;
@@ -481,18 +481,9 @@
         }
       }
       resBox.classList.add("is-" + mode);
-      if (toggle) toggle.hidden = mode !== "moving";
       kick();
     };
 
-    const setButton = () => {
-      if (!toggle) return;
-      toggle.setAttribute("aria-pressed", String(why.button));
-      const label = $(".res-toggle-label", toggle);
-      if (label) label.textContent = why.button ? "Play" : "Pause";
-    };
-    if (toggle) toggle.addEventListener("click", () => { why.button = !why.button; setButton(); kick(); });
-    setButton();
 
     if (filtersEl) filtersEl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-filter]"); if (!b || b.dataset.filter === current) return;

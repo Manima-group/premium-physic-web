@@ -189,8 +189,7 @@ def test_results_strip_moves_pauses_and_filters(open_page):
     held = page.evaluate(tx)
     page.wait_for_timeout(400)
     assert page.evaluate(tx) == held  # hovering stops it
-    page.locator("#res-toggle").click()
-    assert page.get_attribute("#res-toggle", "aria-pressed") == "true"
+    assert page.locator("#res-toggle").count() == 0  # no Pause/Play button: hover and touch stop it
     page.locator("[data-filter='neet']").click()
     assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 6
     assert errors == []
@@ -200,5 +199,4 @@ def test_results_strip_reduced_motion_is_a_plain_scroller(open_page):
     page, _ = open_page("index.html", 390, reduced_motion=True)
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-scroll')")
-    assert page.is_hidden("#res-toggle")
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.length") == 0
