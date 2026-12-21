@@ -420,6 +420,17 @@
         `<div class="res-body"><span class="res-tag">${esc(st.result)}</span><strong class="res-name">${esc(st.name)}</strong>` +
         (st.detail ? `<span class="res-detail">${esc(st.detail)}</span>` : "") + `</div></li>`;
     };
+    const MORE = RES.moreCard || {};
+    const moreCard = (clone) => MORE.show === false ? "" :
+      `<li class="res-card res-more"${clone ? ' aria-hidden="true" data-clone' : ""}><div class="res-more-in">` +
+      `<div class="res-more-faces" aria-hidden="true"><i></i><i></i><i></i><b>+</b></div>` +
+      `<span class="res-more-eyebrow">${esc(MORE.eyebrow || "Up next")}</span>` +
+      `<strong class="res-more-title">${esc(MORE.title || "More results loading…")}</strong>` +
+      `<span class="res-more-bar" aria-hidden="true"><i></i></span>` +
+      (MORE.text ? `<span class="res-more-text">${esc(MORE.text)}</span>` : "") +
+      `<a class="res-more-cta" href="${esc(waLink(WA.defaultMessage))}" target="_blank" rel="noopener"${clone ? ' tabindex="-1"' : ""}>${esc(MORE.cta || "Enquire on WhatsApp")} <span aria-hidden="true">→</span></a>` +
+      `</div></li>`;
+    const set = (clone) => list.map((st) => card(st, clone)).join("") + moreCard(clone);
     const inGroup = (f) => RES.students.filter((st) => f === "all" || st.group === f);
     let current = "all", list = inGroup("all");
     let x = 0, v = 0, loopW = 0, mode = "", last = 0, raf = 0;
@@ -450,7 +461,7 @@
     const kick = () => { if (!raf && mode === "moving") { last = 0; raf = requestAnimationFrame(frame); } };
 
     const build = () => {
-      resTrack.innerHTML = list.map((st) => card(st, false)).join("");
+      resTrack.innerHTML = set(false);
       resTrack.style.transform = ""; x = 0; v = 0;
       resBox.classList.remove("is-moving", "is-static", "is-scroll");
       if (reduced) mode = "scroll";
@@ -465,7 +476,7 @@
           mode = "moving";
           const copies = Math.max(1, Math.ceil(boxW / loopW));
           let more = "";
-          for (let i = 0; i < copies; i++) more += list.map((st) => card(st, true)).join("");
+          for (let i = 0; i < copies; i++) more += set(true);
           resTrack.insertAdjacentHTML("beforeend", more);
         }
       }
@@ -535,7 +546,7 @@
     });
 
     // cards go in now so the section keeps its height; measuring and looping wait until it nears the screen
-    resTrack.innerHTML = list.map((st) => card(st, false)).join("");
+    resTrack.innerHTML = set(false);
     // build and run only once the strip is near the screen, so page load does no extra layout
     let built = false;
     const start = () => { if (!built) { built = true; build(); } };

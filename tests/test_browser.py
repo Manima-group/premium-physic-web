@@ -178,7 +178,7 @@ def test_results_strip_moves_pauses_and_filters(open_page):
     page, errors = open_page("index.html", 1280)
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-moving')")
-    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 20
+    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 28
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.every(c => c.getAttribute('aria-hidden') === 'true')")
     tx = "getComputedStyle(document.getElementById('res-track')).transform"
     first = page.evaluate(tx)
@@ -192,7 +192,7 @@ def test_results_strip_moves_pauses_and_filters(open_page):
     page.locator("#res-toggle").click()
     assert page.get_attribute("#res-toggle", "aria-pressed") == "true"
     page.locator("[data-filter='neet']").click()
-    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 4
+    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 6
     assert errors == []
 
 

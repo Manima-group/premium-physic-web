@@ -157,34 +157,52 @@ window.SITE_CONFIG = {
      result : the short highlight on the yellow tag
      detail : one line under the name (course, exam or college)
      group  : which filter shows the card: "jee", "neet" or "global"
+     The first students in the list are shown first.
      photo  : file name (without extension) in assets/images/students/.
               Add NAME.webp and NAME.jpg there, portrait 4:5, 360 x 450 px.
               Leave "" to show the student's initials instead.
      --------------------------------------------------------------- */
   results: {
     speed: 38,          // pixels per second; lower is slower
+    /* The card at the end of the loop that says more results are on the
+       way. Set "show" to false to hide it. */
+    moreCard: {
+      show: true,
+      eyebrow: "Up next",
+      title: "More results loading…",
+      text: "New ranks and seats are added every season. The next card could be yours.",
+      cta: "Join the next batch"
+    },
     filters: [
       { id: "all", label: "All" },
       { id: "jee", label: "JEE · Engineering" },
       { id: "neet", label: "NEET · MBBS" },
-      { id: "global", label: "Global" }
+      { id: "global", label: "Global · Boards" }
     ],
     students: [
+      { name: "Suthirth", result: "MBBS · First attempt", detail: "Government Medical College, Siddipet", group: "neet", photo: "suthirth" },
+      { name: "Dheethya Krishna", result: "MBBS · First attempt", detail: "Malla Reddy Medical College", group: "neet", photo: "dheethya-krishna" },
       { name: "Venkatesh", result: "AIR 65", detail: "JEE Advanced", group: "jee", photo: "venkatesh" },
       { name: "Sejal Rathi", result: "MBBS · First attempt", detail: "AIIMS Jodhpur", group: "neet", photo: "sejal-rathi" },
       { name: "Raj Magesh", result: "AIR 117", detail: "IIT-JEE", group: "jee", photo: "raj-magesh" },
+      { name: "Jeeva S", result: "IIT Madras", detail: "BTech, Computer Science", group: "jee", photo: "jeeva-s" },
       { name: "Harini Saraswathy", result: "IIT Madras", detail: "BTech, Computer Science", group: "jee", photo: "harini-saraswathy" },
       { name: "Shreya", result: "Stanford Engineering", detail: "Exceptional Master’s Student Award 2024", group: "global", photo: "shreya" },
+      { name: "Vishnu", result: "100% SAT score", detail: "SAT topper till date", group: "global", photo: "" },
       { name: "Aditya Sadhu", result: "AIR 166", detail: "IIT-JEE", group: "jee", photo: "aditya-sadhu" },
+      { name: "Pankaj Kumar Agarwal", result: "IIT Kharagpur", detail: "Computer Science", group: "jee", photo: "pankaj-kumar-agarwal" },
       { name: "Manas", result: "MBBS · First attempt", detail: "Government Medical College, Nagpur", group: "neet", photo: "manas" },
       { name: "Arnav Gupta", result: "99.50 percentile", detail: "JEE Main", group: "jee", photo: "arnav-gupta" },
       { name: "Surya Selvam", result: "IIT Madras", detail: "BTech, CSE", group: "jee", photo: "surya-selvam" },
+      { name: "Manan Vohra", result: "IIT Guwahati", detail: "BTech", group: "jee", photo: "manan-vohra" },
       { name: "Neha", result: "MBBS · First attempt", detail: "BJ Medical College, Pune", group: "neet", photo: "neha" },
       { name: "Phani Harsha", result: "IIT Madras", detail: "BTech", group: "jee", photo: "phani-harsha" },
+      { name: "Viswak", result: "12th Board Topper", detail: "Class 12 board exams", group: "global", photo: "viswak" },
       { name: "Tanay Saha", result: "IIT Kanpur", detail: "BS Physics", group: "jee", photo: "tanay-saha" },
       { name: "Vishwa Shetty", result: "MBBS · First attempt", detail: "JJ Medical College, Mumbai", group: "neet", photo: "vishwa-shetty" },
       { name: "Subhalingam", result: "IIT Delhi", detail: "Indian Institute of Technology", group: "jee", photo: "subhalingam" },
       { name: "Johnathan Samuel", result: "BITS Pilani", detail: "BTech, ECE", group: "jee", photo: "johnathan-samuel" },
+      { name: "Sailesh", result: "NIT Calicut", detail: "National Institute of Technology", group: "jee", photo: "sailesh" },
       { name: "Neeraj Reddy", result: "IIT Hyderabad", detail: "Indian Institute of Technology", group: "jee", photo: "neeraj-reddy" },
       { name: "Rethesh Goud", result: "IIIT Allahabad", detail: "Indian Institute of Information Technology", group: "jee", photo: "rethesh-goud" },
       { name: "Ayush", result: "IIM Mumbai", detail: "BS Digital Science", group: "jee", photo: "ayush" },
