@@ -123,6 +123,50 @@ p{margin:0}
 .sec-aside{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:42ch;justify-self:end}
 .sec-aside p{color:var(--text)}
 
+/* ---------- student results strip (moving banner under the hero) ---------- */
+.results{padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(56px,7vw,96px);overflow:hidden}
+.results .sec-head{margin-bottom:28px}
+.res-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:22px}
+.res-filters{display:flex;flex-wrap:wrap;gap:8px}
+.res-chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;color:var(--navy);font:600 14.5px/1 var(--sans);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.res-chip:hover{border-color:var(--blue);color:var(--blue)}
+.res-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.res-chip .res-count{font-weight:500;opacity:.7;margin-left:6px}
+.res-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:var(--blue);font:600 14.5px/1 var(--sans);cursor:pointer}
+.res-toggle:hover{background:var(--tint)}
+.res-toggle svg{width:14px;height:14px}
+.res-toggle .res-ico-play,.res-toggle[aria-pressed="true"] .res-ico-pause{display:none}
+.res-toggle[aria-pressed="true"] .res-ico-play{display:block}
+.res-marquee{position:relative;margin:0 calc(-1 * var(--gut));overflow:hidden;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);--fade:clamp(28px,8vw,140px)}
+.res-track{list-style:none;margin:0;padding:8px var(--gut) 28px;display:flex;gap:clamp(14px,1.6vw,22px);width:max-content;will-change:transform}
+.res-marquee.is-moving{cursor:grab}
+.res-marquee.is-dragging{cursor:grabbing}
+.res-marquee.is-static .res-track{margin:0 auto}
+.res-marquee.is-scroll{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-mask-image:none;mask-image:none}
+.res-marquee.is-scroll .res-card{scroll-snap-align:start}
+.res-card{flex:0 0 auto;width:clamp(152px,40vw,212px);background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(16,35,75,.05),0 14px 30px -22px rgba(16,35,75,.45);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;user-select:none;-webkit-user-select:none}
+.res-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.res-photo{aspect-ratio:4/5;background:linear-gradient(180deg,#E9F0FF,#D6E2FB);position:relative;overflow:hidden}
+.res-photo img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.res-initials{position:absolute;inset:0;display:grid;place-items:center;font:500 48px/1 var(--serif);color:var(--blue)}
+.res-body{padding:14px 15px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:1}
+.res-tag{background:var(--yellow);color:var(--navy);font:700 12px/1.25 var(--sans);letter-spacing:.01em;padding:5px 10px;border-radius:999px}
+.res-name{font:600 18px/1.2 var(--serif);color:var(--navy);letter-spacing:-.01em}
+.res-detail{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.res-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .res-body{padding:12px 12px 14px}
+  .res-name{font-size:16.5px}
+  .res-detail{font-size:12.5px}
+  .res-chip{flex:none;padding:0 14px;font-size:14px;white-space:nowrap}
+  .results .sec-head{margin-bottom:20px}
+  .res-bar{flex-wrap:nowrap;gap:8px;margin:0 calc(-1 * var(--gut)) 16px;padding:0 var(--gut)}
+  .res-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0}
+  .res-filters::-webkit-scrollbar{display:none}
+  .res-toggle{flex:none;padding:0 10px}
+  .res-toggle-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
 /* ---------- courses ---------- */
 .course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .course{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,35,75,.04);transition:transform .25s,box-shadow .25s}

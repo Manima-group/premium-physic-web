@@ -403,6 +403,150 @@
     }
   }
 
+  /* ---------- student results: a moving strip that pauses on hover, touch, focus or the Pause button ---------- */
+  const RES = C.results || {};
+  const resTrack = $("#res-track"), resBox = $("#res-marquee");
+  if (resTrack && resBox && Array.isArray(RES.students) && RES.students.length) {
+    const filtersEl = $("#res-filters"), toggle = $("#res-toggle"), status = $("#res-status");
+    const filters = Array.isArray(RES.filters) && RES.filters.length ? RES.filters : [{ id: "all", label: "All" }];
+    const speed = Number(RES.speed) > 0 ? Number(RES.speed) : 38;
+    const initials = (n) => String(n).split(/\s+/).map((w) => w[0] || "").slice(0, 2).join("").toUpperCase();
+    const card = (st, clone) => {
+      const src = st.photo ? `assets/images/students/${esc(st.photo)}` : "";
+      const photo = src
+        ? `<picture><source type="image/webp" srcset="${src}.webp"><img src="${src}.jpg" alt="${clone ? "" : "Photo of " + esc(st.name)}" width="360" height="450" loading="lazy" decoding="async" draggable="false"></picture>`
+        : `<span class="res-initials" aria-hidden="true">${esc(initials(st.name))}</span>`;
+      return `<li class="res-card"${clone ? ' aria-hidden="true" data-clone' : ""}><div class="res-photo">${photo}</div>` +
+        `<div class="res-body"><span class="res-tag">${esc(st.result)}</span><strong class="res-name">${esc(st.name)}</strong>` +
+        (st.detail ? `<span class="res-detail">${esc(st.detail)}</span>` : "") + `</div></li>`;
+    };
+    const inGroup = (f) => RES.students.filter((st) => f === "all" || st.group === f);
+    let current = "all", list = inGroup("all");
+    let x = 0, v = 0, loopW = 0, mode = "", last = 0, raf = 0;
+    const why = { hover: false, touch: false, focus: false, button: false, away: true, hidden: document.hidden };
+    let resumeTimer = 0, drag = null;
+
+    if (filtersEl) {
+      filtersEl.innerHTML = filters.map((f) => {
+        const n = inGroup(f.id).length;
+        return n ? `<button type="button" class="res-chip" data-filter="${esc(f.id)}" aria-pressed="${f.id === current}">${esc(f.label)}<span class="res-count">${n}</span></button>` : "";
+      }).join("");
+    }
+
+    const setX = () => { resTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; };
+    const paused = () => why.hover || why.touch || why.focus || why.button || why.away || why.hidden || !!drag;
+    const frame = (t) => {
+      raf = 0;
+      if (mode !== "moving") return;
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+      const target = paused() ? 0 : speed;
+      v += (target - v) * Math.min(1, dt * 5);           // ease into and out of a pause
+      if (target === 0 && v < 0.5) v = 0;
+      if (!drag) x -= v * dt;
+      if (x <= -loopW) x += loopW; else if (x > 0) x -= loopW;
+      setX();
+      if (v !== 0 || target !== 0) raf = requestAnimationFrame(frame); else last = 0;
+    };
+    const kick = () => { if (!raf && mode === "moving") { last = 0; raf = requestAnimationFrame(frame); } };
+
+    const build = () => {
+      resTrack.innerHTML = list.map((st) => card(st, false)).join("");
+      resTrack.style.transform = ""; x = 0; v = 0;
+      resBox.classList.remove("is-moving", "is-static", "is-scroll");
+      if (reduced) mode = "scroll";
+      else {
+        const cards = resTrack.children;
+        const gap = parseFloat(getComputedStyle(resTrack).columnGap) || 0;
+        const first = cards[0].getBoundingClientRect(), lastC = cards[cards.length - 1].getBoundingClientRect();
+        loopW = lastC.right - first.left + gap;
+        const boxW = resBox.clientWidth;
+        if (loopW + gap <= boxW) mode = "static";
+        else {
+          mode = "moving";
+          const copies = Math.max(1, Math.ceil(boxW / loopW));
+          let more = "";
+          for (let i = 0; i < copies; i++) more += list.map((st) => card(st, true)).join("");
+          resTrack.insertAdjacentHTML("beforeend", more);
+        }
+      }
+      resBox.classList.add("is-" + mode);
+      if (toggle) toggle.hidden = mode !== "moving";
+      kick();
+    };
+
+    const setButton = () => {
+      if (!toggle) return;
+      toggle.setAttribute("aria-pressed", String(why.button));
+      const label = $(".res-toggle-label", toggle);
+      if (label) label.textContent = why.button ? "Play" : "Pause";
+    };
+    if (toggle) toggle.addEventListener("click", () => { why.button = !why.button; setButton(); kick(); });
+    setButton();
+
+    if (filtersEl) filtersEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-filter]"); if (!b || b.dataset.filter === current) return;
+      current = b.dataset.filter; list = inGroup(current);
+      $$("[data-filter]", filtersEl).forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      build();
+      if (status) status.textContent = `Showing ${list.length} ${list.length === 1 ? "result" : "results"}: ${b.firstChild.textContent}`;
+      if (window.dataLayer) window.dataLayer.push({ event: "results_filter", filter: current });
+    });
+
+    // mouse: hovering stops the strip, moving away starts it again
+    resBox.addEventListener("mouseenter", () => { why.hover = true; kick(); });
+    resBox.addEventListener("mouseleave", () => { why.hover = false; kick(); });
+    resBox.addEventListener("focusin", () => { why.focus = true; kick(); });
+    resBox.addEventListener("focusout", () => { why.focus = false; kick(); });
+    // touch or drag: holding stops the strip, a sideways drag moves it by hand, letting go starts it again
+    resBox.addEventListener("pointerdown", (e) => {
+      if (mode !== "moving" || (e.pointerType === "mouse" && e.button !== 0)) return;
+      clearTimeout(resumeTimer);
+      if (e.pointerType !== "mouse") why.touch = true;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, on: false };
+      kick();
+    });
+    resBox.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0;
+      if (!drag.on && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y0)) {
+        drag.on = true; resBox.classList.add("is-dragging");
+        try { resBox.setPointerCapture(e.pointerId); } catch (_) { /* not supported */ }
+      }
+      if (drag.on) {
+        x = drag.start + dx;
+        if (x <= -loopW) { x += loopW; drag.start += loopW; } else if (x > 0) { x -= loopW; drag.start -= loopW; }
+        setX();
+      }
+    });
+    const endDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; resBox.classList.remove("is-dragging");
+      if (e.pointerType !== "mouse") { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => { why.touch = false; kick(); }, 1800); }
+      kick();
+    };
+    resBox.addEventListener("pointerup", endDrag);
+    resBox.addEventListener("pointercancel", endDrag);
+
+    document.addEventListener("visibilitychange", () => { why.hidden = document.hidden; kick(); });
+    let rw = 0, lastW = innerWidth;
+    addEventListener("resize", () => {
+      if (innerWidth === lastW) return;                    // phone address bar showing or hiding: nothing to redo
+      lastW = innerWidth; clearTimeout(rw); rw = setTimeout(() => { if (built) build(); }, 200);
+    });
+
+    // cards go in now so the section keeps its height; measuring and looping wait until it nears the screen
+    resTrack.innerHTML = list.map((st) => card(st, false)).join("");
+    // build and run only once the strip is near the screen, so page load does no extra layout
+    let built = false;
+    const start = () => { if (!built) { built = true; build(); } };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) start(); why.away = !e.isIntersecting; });
+        kick();
+      }, { rootMargin: "200px 0px" }).observe(resBox);
+    } else { why.away = false; start(); }
+  }
+
   /* ---------- home-page simulations: load their scripts only when the section nears the screen ---------- */
   const lazySims = () => {
     const lazy = $$("script[data-lazy-sim]");

@@ -172,3 +172,33 @@ def test_topic_labels_never_cover_photo(open_page, width):
                    or tb["y"] >= pb["y"] + pb["height"] or tb["y"] + tb["height"] <= pb["y"])
     assert not overlap, (tb, pb)
     assert tb["x"] + tb["width"] <= width, "labels run off the screen"
+
+
+def test_results_strip_moves_pauses_and_filters(open_page):
+    page, errors = open_page("index.html", 1280)
+    page.evaluate("document.getElementById('results').scrollIntoView()")
+    page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-moving')")
+    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 20
+    assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.every(c => c.getAttribute('aria-hidden') === 'true')")
+    tx = "getComputedStyle(document.getElementById('res-track')).transform"
+    first = page.evaluate(tx)
+    page.wait_for_timeout(600)
+    assert page.evaluate(tx) != first  # it moves on its own
+    page.hover("#res-marquee")
+    page.wait_for_timeout(900)
+    held = page.evaluate(tx)
+    page.wait_for_timeout(400)
+    assert page.evaluate(tx) == held  # hovering stops it
+    page.locator("#res-toggle").click()
+    assert page.get_attribute("#res-toggle", "aria-pressed") == "true"
+    page.locator("[data-filter='neet']").click()
+    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 4
+    assert errors == []
+
+
+def test_results_strip_reduced_motion_is_a_plain_scroller(open_page):
+    page, _ = open_page("index.html", 390, reduced_motion=True)
+    page.evaluate("document.getElementById('results').scrollIntoView()")
+    page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-scroll')")
+    assert page.is_hidden("#res-toggle")
+    assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.length") == 0
