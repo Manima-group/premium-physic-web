@@ -178,21 +178,24 @@ def test_results_strip_moves_pauses_and_filters(open_page):
     page, errors = open_page("index.html", 1280)
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-moving')")
-    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 20
+    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 28
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.every(c => c.getAttribute('aria-hidden') === 'true')")
+    # the strip opens on the first students and holds still for a moment before moving
+    assert page.inner_text("#res-track li:first-child .res-name") == "Suthirth"
     tx = "getComputedStyle(document.getElementById('res-track')).transform"
+    page.wait_for_timeout(400)
+    assert page.evaluate(tx) in ("none", "matrix(1, 0, 0, 1, 0, 0)")
     first = page.evaluate(tx)
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(2200)
     assert page.evaluate(tx) != first  # it moves on its own
     page.hover("#res-marquee")
     page.wait_for_timeout(900)
     held = page.evaluate(tx)
     page.wait_for_timeout(400)
     assert page.evaluate(tx) == held  # hovering stops it
-    page.locator("#res-toggle").click()
-    assert page.get_attribute("#res-toggle", "aria-pressed") == "true"
+    assert page.locator("#res-toggle").count() == 0  # no Pause/Play button: hover and touch stop it
     page.locator("[data-filter='neet']").click()
-    assert page.eval_on_selector_all("#res-track li:not([data-clone])", "e => e.length") == 4
+    assert page.eval_on_selector_all("#res-track li:not([data-clone]):not(.res-more)", "e => e.length") == 6
     assert errors == []
 
 
@@ -200,5 +203,4 @@ def test_results_strip_reduced_motion_is_a_plain_scroller(open_page):
     page, _ = open_page("index.html", 390, reduced_motion=True)
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-scroll')")
-    assert page.is_hidden("#res-toggle")
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.length") == 0
