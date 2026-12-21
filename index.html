@@ -21,7 +21,7 @@
 <!-- HEAD-ASSETS:START (fonts, styles and icons; tools/build.py copies this block to every page) -->
 <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=8fd5fa9fb3">
+<link rel="stylesheet" href="css/styles.css?v=0484bf065b">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
@@ -94,6 +94,34 @@
     </div>
   </div>
   <div class="ribbons" id="ribbons" aria-hidden="true"></div>
+</section>
+
+<!-- ============ STUDENT RESULTS ============ -->
+<section class="band results" id="results" aria-labelledby="results-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Results</p>
+        <h2 id="results-title">Our students, their results</h2>
+      </div>
+      <div class="sec-aside">
+        <p>IIT ranks, first-attempt MBBS seats and a Stanford award. A few of the students Jithender Reddy has taught.</p>
+      </div>
+    </div>
+    <div class="res-bar">
+      <div class="res-filters" role="group" aria-label="Show results for" id="res-filters"><!-- rendered from SITE_CONFIG.results.filters --></div>
+      <button class="res-toggle" type="button" id="res-toggle" aria-pressed="false" hidden>
+        <svg class="res-ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg class="res-ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8Z" fill="currentColor"/></svg>
+        <span class="res-toggle-label">Pause</span>
+      </button>
+    </div>
+  </div>
+  <div class="res-marquee" id="res-marquee" aria-live="off">
+    <ul class="res-track" id="res-track" aria-label="Student results"><!-- rendered from SITE_CONFIG.results.students --></ul>
+  </div>
+  <p class="res-status" id="res-status" role="status"></p>
+  <noscript><p class="wrap">Venkatesh, JEE Advanced AIR 65. Raj Magesh, IIT-JEE AIR 117. Aditya Sadhu, IIT-JEE AIR 166. Arnav Gupta, JEE Main 99.50 percentile. IIT Madras: Harini Saraswathy, Surya Selvam, Phani Harsha. Tanay Saha, IIT Kanpur. Subhalingam, IIT Delhi. Neeraj Reddy, IIT Hyderabad. MBBS in the first attempt: Sejal Rathi (AIIMS Jodhpur), Manas, Neha, Vishwa Shetty. Shreya, Stanford Engineering award 2024.</p></noscript>
 </section>
 
 <!-- ============ COURSES ============ -->
@@ -419,8 +447,8 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=3e6d186e76"></script>
-<script src="js/main.js?v=142aa69e57"></script>
+<script src="js/config.js?v=8fa2a98771"></script>
+<script src="js/main.js?v=c78f18eb40"></script>
 <script type="text/plain" data-lazy-sim src="js/sims/projectile-motion.js?v=772bfcfc17"></script>
 <script type="text/plain" data-lazy-sim src="js/sims/wave-on-a-string.js?v=82033ba050"></script>
 <script type="text/plain" data-lazy-sim src="js/sims/dc-circuit.js?v=55ae4e4ea5"></script>
