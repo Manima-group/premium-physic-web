@@ -182,6 +182,7 @@ window.SITE_CONFIG = {
     students: [
       { name: "Suthirth", result: "MBBS · First attempt", detail: "Government Medical College, Siddipet", group: "neet", photo: "suthirth" },
       { name: "Dheethya Krishna", result: "MBBS · First attempt", detail: "Malla Reddy Medical College", group: "neet", photo: "dheethya-krishna" },
+      { name: "Vidhan", result: "USC", detail: "University of Southern California", group: "global", photo: "vidhan" },
       { name: "Venkatesh", result: "AIR 65", detail: "JEE Advanced", group: "jee", photo: "venkatesh" },
       { name: "Sejal Rathi", result: "MBBS · First attempt", detail: "AIIMS Jodhpur", group: "neet", photo: "sejal-rathi" },
       { name: "Raj Magesh", result: "AIR 117", detail: "IIT-JEE", group: "jee", photo: "raj-magesh" },

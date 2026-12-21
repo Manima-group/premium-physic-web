@@ -434,7 +434,7 @@
     const inGroup = (f) => RES.students.filter((st) => f === "all" || st.group === f);
     let current = "all", list = inGroup("all");
     let x = 0, v = 0, loopW = 0, mode = "", last = 0, raf = 0;
-    const why = { hover: false, touch: false, focus: false, away: true, hidden: document.hidden };
+    const why = { hover: false, touch: false, focus: false, away: true, intro: false, hidden: document.hidden };
     let resumeTimer = 0, drag = null;
 
     if (filtersEl) {
@@ -445,7 +445,7 @@
     }
 
     const setX = () => { resTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; };
-    const paused = () => why.hover || why.touch || why.focus || why.away || why.hidden || !!drag;
+    const paused = () => why.hover || why.touch || why.focus || why.intro || why.away || why.hidden || !!drag;
     const frame = (t) => {
       raf = 0;
       if (mode !== "moving") return;
@@ -542,10 +542,16 @@
     let built = false;
     const start = () => { if (!built) { built = true; build(); } };
     if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) start(); }, { rootMargin: "300px 0px" }).observe(resBox);
+      // move only while the strip is really on screen; the first time, hold still briefly so the first cards are seen
+      let seen = false;
       new IntersectionObserver((es) => {
-        es.forEach((e) => { if (e.isIntersecting) start(); why.away = !e.isIntersecting; });
+        es.forEach((e) => {
+          why.away = !e.isIntersecting;
+          if (e.isIntersecting && !seen) { seen = true; why.intro = true; setTimeout(() => { why.intro = false; kick(); }, 1600); }
+        });
         kick();
-      }, { rootMargin: "200px 0px" }).observe(resBox);
+      }, { threshold: 0.35 }).observe(resBox);
     } else { why.away = false; start(); }
   }
 
