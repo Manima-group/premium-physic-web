@@ -209,6 +209,6 @@ def test_results_strip_reduced_motion_is_a_plain_scroller(open_page):
 def test_results_counter_counts_up_to_its_target(open_page):
     page, errors = open_page("index.html", 390)
     page.evaluate("document.getElementById('results').scrollIntoView()")
-    page.wait_for_function("document.getElementById('res-tally-val').textContent === '1,000'", timeout=6000)
+    page.wait_for_function("document.getElementById('res-tally-val').textContent === '10,000'", timeout=6000)
     assert page.inner_text(".res-tally-plus") == "+"
     assert errors == []

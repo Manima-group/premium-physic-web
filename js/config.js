@@ -168,9 +168,10 @@ window.SITE_CONFIG = {
        the section comes into view. value: the number it stops at;
        suffix: shown after it (e.g. "+"); label: the line under it. */
     counter: {
-      value: 1000,
+      value: 10000,
       suffix: "+",
-      label: "Thousands of students taught by Jithender Reddy. A few of them are below."
+      badge: "Still counting",   // small tag beside the number; "" hides it
+      label: "Students taught by Jithender Reddy, and the number keeps growing. A few of them are below."
     },
     /* The card at the end of the loop that says more results are on the
        way. Set "show" to false to hide it. */

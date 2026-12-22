@@ -440,6 +440,8 @@
       const plus = $(".res-tally-plus", tally), lab = $("#res-tally-label");
       if (plus) plus.textContent = CT.suffix ?? "+";
       if (lab && CT.label) lab.textContent = CT.label;
+      const live = $("#res-tally-live");
+      if (live && "badge" in CT) { if (CT.badge) $("span", live).textContent = CT.badge; else live.hidden = true; }
       tallyVal.textContent = fmt(target);
       const sr = $("#res-tally-sr"); if (sr) sr.textContent = `${fmt(target)}${CT.suffix ?? "+"} students. `;
       if (!target) tally.hidden = true;
