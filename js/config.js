@@ -164,6 +164,14 @@ window.SITE_CONFIG = {
      --------------------------------------------------------------- */
   results: {
     speed: 38,          // pixels per second; lower is slower
+    /* The big number beside the heading. It counts up from 0 every time
+       the section comes into view. value: the number it stops at;
+       suffix: shown after it (e.g. "+"); label: the line under it. */
+    counter: {
+      value: 1000,
+      suffix: "+",
+      label: "Thousands of students taught by Jithender Reddy. A few of them are below."
+    },
     /* The card at the end of the loop that says more results are on the
        way. Set "show" to false to hide it. */
     moreCard: {

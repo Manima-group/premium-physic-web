@@ -431,6 +431,33 @@
       `<a class="res-more-cta" href="${esc(waLink(WA.defaultMessage))}" target="_blank" rel="noopener"${clone ? ' tabindex="-1"' : ""}>${esc(MORE.cta || "Enquire on WhatsApp")} <span aria-hidden="true">→</span></a>` +
       `</div></li>`;
     const set = (clone) => list.map((st) => card(st, clone)).join("") + moreCard(clone);
+    /* the big counter: counts up from 0 each time the section comes into view */
+    const tally = $("#res-tally"), tallyVal = $("#res-tally-val");
+    const CT = RES.counter || {};
+    if (tally && tallyVal) {
+      const target = Math.max(0, Number(CT.value) || 0);
+      const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+      const plus = $(".res-tally-plus", tally), lab = $("#res-tally-label");
+      if (plus) plus.textContent = CT.suffix ?? "+";
+      if (lab && CT.label) lab.textContent = CT.label;
+      tallyVal.textContent = fmt(target);
+      const sr = $("#res-tally-sr"); if (sr) sr.textContent = `${fmt(target)}${CT.suffix ?? "+"} students. `;
+      if (!target) tally.hidden = true;
+      else if (!reduced && "IntersectionObserver" in window) {
+        let t0 = 0, run = 0;
+        tallyVal.textContent = "0";
+        const step = (t) => {
+          if (!t0) t0 = t;
+          const p = Math.min(1, (t - t0) / 1800);
+          tallyVal.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+          run = p < 1 ? requestAnimationFrame(step) : 0;
+        };
+        new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) { cancelAnimationFrame(run); t0 = 0; tallyVal.textContent = "0"; run = requestAnimationFrame(step); }
+        }), { threshold: 0.6 }).observe(tally);
+      }
+    }
+
     const inGroup = (f) => RES.students.filter((st) => f === "all" || st.group === f);
     let current = "all", list = inGroup("all");
     let x = 0, v = 0, loopW = 0, mode = "", last = 0, raf = 0;
