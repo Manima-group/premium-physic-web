@@ -168,7 +168,7 @@ window.SITE_CONFIG = {
        the section comes into view. value: the number it stops at;
        suffix: shown after it (e.g. "+"); label: the line under it. */
     counter: {
-      value: 10000,
+      value: 1000,
       suffix: "+",
       badge: "Still counting",   // small tag beside the number; "" hides it
       label: "Students taught by Jithender Reddy, and the number keeps growing. A few of them are below."
