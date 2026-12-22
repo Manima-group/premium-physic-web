@@ -204,3 +204,11 @@ def test_results_strip_reduced_motion_is_a_plain_scroller(open_page):
     page.evaluate("document.getElementById('results').scrollIntoView()")
     page.wait_for_function("document.getElementById('res-marquee').classList.contains('is-scroll')")
     assert page.eval_on_selector_all("#res-track li[data-clone]", "e => e.length") == 0
+
+
+def test_results_counter_counts_up_to_its_target(open_page):
+    page, errors = open_page("index.html", 390)
+    page.evaluate("document.getElementById('results').scrollIntoView()")
+    page.wait_for_function("document.getElementById('res-tally-val').textContent === '10,000'", timeout=6000)
+    assert page.inner_text(".res-tally-plus") == "+"
+    assert errors == []

@@ -126,6 +126,14 @@ p{margin:0}
 /* ---------- student results strip (moving banner under the hero) ---------- */
 .results{padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(56px,7vw,96px);overflow:hidden}
 .results .sec-head{margin-bottom:28px}
+.res-tally{gap:4px}
+.res-tally-num{display:flex;align-items:flex-start;font:500 clamp(56px,7vw,88px)/.95 var(--serif);color:var(--navy);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.res-tally-plus{color:var(--yellow);-webkit-text-stroke:1px #C99600;font-size:.62em;margin-left:4px;line-height:1.1}
+.res-tally-live{display:inline-flex;align-items:center;gap:8px;margin:6px 0 8px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--line);color:var(--navy);font:600 12.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.res-tally-live i{width:8px;height:8px;border-radius:50%;background:#1FA463;box-shadow:0 0 0 0 rgba(31,164,99,.5)}
+@media (prefers-reduced-motion:no-preference){.res-tally-live i{animation:resLive 1.8s ease-out infinite}}
+@keyframes resLive{0%{box-shadow:0 0 0 0 rgba(31,164,99,.55)}100%{box-shadow:0 0 0 9px rgba(31,164,99,0)}}
+.res-tally-label{max-width:30ch;color:var(--text);font-size:16px}
 .res-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:22px}
 .res-filters{display:flex;flex-wrap:wrap;gap:8px}
 .res-chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;color:var(--navy);font:600 14.5px/1 var(--sans);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
